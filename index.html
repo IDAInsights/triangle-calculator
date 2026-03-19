@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEP — Calculadora V1.5</title>
+<title>MEP — Calculadora V1.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
 <style>
@@ -732,7 +732,7 @@ canvas#tri {
   <span class="topbar-title">Modelo de Espectro Político — Calculadora Interactiva</span>
   <div class="topbar-right">
     <span id="checkStatus" class="check-status pending">⚪ Checks pendientes</span>
-    <span class="version-pill">V1.5</span>
+    <span class="version-pill">V1.7</span>
   </div>
 </header>
 
@@ -1519,7 +1519,7 @@ canvas#tri {
         <div class="out-metric"><span class="out-k">Factor_II2_civil</span><span class="out-v neu" id="o_fII2c">—</span></div>
         <div class="out-metric"><span class="out-k">Vel₁_civil bruta</span><span class="out-v" id="o_Vel1c_bruta">—</span></div>
         <div class="out-metric"><span class="out-k">Vel₁_civil efect.</span><span class="out-v" id="o_Vel1c">—</span></div>
-        <div class="out-metric"><span class="out-k">Techo civil truncó</span><span class="out-v" id="o_truncCivil">—</span></div>
+        <div class="out-metric"><span class="out-k">Cap civil (±10)</span><span class="out-v" id="o_truncCivil">—</span></div>
       </div>
       <div class="out-block">
         <div class="out-block-title">IVR₁ económico</div>
@@ -1529,9 +1529,10 @@ canvas#tri {
         <div class="out-metric"><span class="out-k">Amp_IC1_econ</span><span class="out-v neu" id="o_ampIC1econ">—</span></div>
         <div class="out-metric"><span class="out-k">Freno_II1_econ</span><span class="out-v neu" id="o_frenoII1econ">—</span></div>
         <div class="out-metric"><span class="out-k">CMA_factor</span><span class="out-v neu" id="o_cmaFactor">—</span></div>
+        <div class="out-metric"><span class="out-k">factor_pos_econ (C12)</span><span class="out-v neu" id="o_factorPosEcon">—</span></div>
         <div class="out-metric"><span class="out-k">Vel₁_econ bruta</span><span class="out-v" id="o_Vel1e_bruta">—</span></div>
         <div class="out-metric"><span class="out-k">Vel₁_econ efect.</span><span class="out-v" id="o_Vel1e">—</span></div>
-        <div class="out-metric"><span class="out-k">Techo econ truncó</span><span class="out-v" id="o_truncEcon">—</span></div>
+        <div class="out-metric"><span class="out-k">Posición extrema</span><span class="out-v" id="o_truncEcon">—</span></div>
       </div>
       <div class="out-block">
         <div class="out-block-title">IVR₁ horizontal</div>
@@ -1574,6 +1575,7 @@ canvas#tri {
         <div class="out-metric"><span class="out-k">Vel₅_civil</span><span class="out-v" id="o_Vel5c">—</span></div>
         <div class="out-metric"><span class="out-k">Vel₅_econ</span><span class="out-v" id="o_Vel5e">—</span></div>
         <div class="out-metric"><span class="out-k">IVR₅_horiz</span><span class="out-v" id="o_IVR5h">—</span></div>
+        <div class="out-metric"><span class="out-k">factor_pos_econ t+3</span><span class="out-v neu" id="o_factorPosEcon5">—</span></div>
       </div>
       <div class="out-block">
         <div class="out-block-title">IVR₂₀ — horizonte 15–30 años</div>
@@ -2008,10 +2010,9 @@ function compute() {
   if (represivo && IC2_raw > 60) Vel1c_bruta *= 1.20;
   if (IC2_raw < 0) Vel1c_bruta *= (1 - Math.abs(IC2_raw) / 200);
 
-  // C5: Techo_civil = 8 pts/año
-  const TECHO_CIVIL = 8;
-  const Vel1c = clamp(Vel1c_bruta, -TECHO_CIVIL, TECHO_CIVIL);
-  const truncCivil = Math.abs(Vel1c_bruta) > TECHO_CIVIL;
+  // Eje civil: soft cap conservador ±10 pts/año hasta calibración formal (A.24)
+  const Vel1c = clamp(Vel1c_bruta, -10, 10);
+  const truncCivil = Math.abs(Vel1c_bruta) > 10;
 
   // IVR₁_econ
   const IVR1e = IF1e_tx - IF2e_tx;
@@ -2057,14 +2058,15 @@ function compute() {
   }
   const Vel1e_postCMA = Vel1e_bruta * cmaFactor;
 
-  // C5: Techo_econ = 8 pts/año (V1.5: reducido desde 12.
-  // Ancla empírica: Chile 1975 — el ajuste estructural más rápido documentado
-  // con fuentes del modelo no supera 8 pts/año en IAEe compuesto.
-  // Techo de 12 era demasiado permisivo: aun con C6+C7+C8, producía
-  // IAEe_proj = 10 en t+3 y saturación en t+8.)
-  const TECHO_ECON = 8;
-  const Vel1e = clamp(Vel1e_postCMA, -TECHO_ECON, TECHO_ECON);
-  const truncEcon = Math.abs(Vel1e_postCMA) > TECHO_ECON;
+  // C12 (V1.7): Modulador de posición cuadrático — §5.1 quater
+  // Reemplaza los techos externos C5 y el piso externo C11.
+  // factor_pos_econ = 4 × x × (1−x), x = (IAEe − Piso_IAEe) / (100 − Piso_IAEe)
+  // Máximo = 1.0 en IAEe ≈ 57.5. Cero en IAEe = 15 (piso) o IAEe = 100.
+  const PISO_IAEe = 15;
+  const x_econ_1 = clamp((IAEe_ef - PISO_IAEe) / (100 - PISO_IAEe), 0, 1);
+  const factorPosEcon1 = 4 * x_econ_1 * (1 - x_econ_1);
+  const Vel1e = Vel1e_postCMA * factorPosEcon1;
+  const truncEcon = factorPosEcon1 < 0.5; // posición extrema → RSA Amplio
 
   // IVR₁ horizontal
   const IF3_int1 = IF3b * 0.2 + IF3s * 1.0;
@@ -2148,9 +2150,11 @@ function compute() {
     * freno_II1_econ_proj
     * factII2_econ_proj;
 
-  // C5: Vel₅ hereda techos
-  const Vel5c = clamp(Vel5c_bruta, -TECHO_CIVIL, TECHO_CIVIL);
-  const Vel5e = clamp(Vel5e_bruta, -TECHO_ECON,  TECHO_ECON);
+  // C12 aplicado a IVR₅: modulador usa IAEe_proj (posición proyectada en t+3)
+  const x_econ_5 = clamp((IAEe_proj - PISO_IAEe) / (100 - PISO_IAEe), 0, 1);
+  const factorPosEcon5 = 4 * x_econ_5 * (1 - x_econ_5);
+  const Vel5c = clamp(Vel5c_bruta, -10, 10);
+  const Vel5e = Vel5e_bruta * factorPosEcon5;
 
   const IF3_int5 = IF3b * 0.6 + IF3s_IVR5;
   const IVR5h = IF3_int5 * IF3dir * factCult;
@@ -2210,12 +2214,13 @@ function compute() {
     presAlt:  presionAlternancia && brechaIUE >= 46,
     acelerador: external && dirExt === 'ACELERADOR',
     cma:      cmaAplied,
-    c9:       c9Active,  // C9: RSA Medio automático cuando corrector activo
+    c9:       c9Active,
+    posExtrema: factorPosEcon1 < 0.5,  // C12: posición extrema en eje económico
   };
   if (rsaTriggers.ic1 || rsaTriggers.if2src) rsaLevel = Math.max(rsaLevel, 1);
   if (rsaTriggers.highIF || rsaTriggers.external || rsaTriggers.ivB ||
       rsaTriggers.truncado || rsaTriggers.presAlt || rsaTriggers.acelerador ||
-      rsaTriggers.cma || rsaTriggers.c9)
+      rsaTriggers.cma || rsaTriggers.c9 || rsaTriggers.posExtrema)
     rsaLevel = Math.max(rsaLevel, 2);
 
   const spinAlert   = IF2src === 'SOCIAL' && IC1 > 40 && II2b < 50 && IAEc_ef > 30;
@@ -2251,16 +2256,17 @@ function compute() {
   setMetric('o_fII2c', factII2_civil, v=>r1(v));
   setMetric('o_Vel1c_bruta', Vel1c_bruta, fmtVel);
   setMetric('o_Vel1c', Vel1c, fmtVel);
-  setMetric('o_truncCivil', truncCivil ? '⚠ SÍ (±8)' : 'No', v=>v, truncCivil?'warn':'ok');
+  setMetric('o_truncCivil', truncCivil ? '⚠ SÍ (±10)' : 'No', v=>v, truncCivil?'warn':'ok');
   setMetric('o_IVR1e', IVR1e, fmt1);
   setMetric('o_IC2econEf', IC2_econ_eff, r0, 'neu');
   setMetric('o_fII2e', factII2_econ, v=>r1(v));
   setMetric('o_ampIC1econ', r1(ampIC1econ), v=>v, 'neu');
   setMetric('o_frenoII1econ', r1(freno_II1_econ), v=>v + (fLegCon >= 0.85 && IVR1e_tent < 0 ? ' (II1_soc)' : ' (II1)'), 'neu');
   setMetric('o_cmaFactor', cmaAplied ? r1(cmaFactor) : 'N/A', v=>v, cmaAplied?'warn':'neu');
-  setMetric('o_Vel1e_bruta', Vel1e_bruta, fmtVel);
+  setMetric('o_factorPosEcon', r1(factorPosEcon1) + (factorPosEcon1 < 0.5 ? ' ⚠' : ''), v=>v, factorPosEcon1 < 0.5 ? 'warn' : 'ok');
+  setMetric('o_Vel1e_bruta', Vel1e_postCMA, fmtVel);
   setMetric('o_Vel1e', Vel1e, fmtVel);
-  setMetric('o_truncEcon', truncEcon ? '⚠ SÍ (±8)' : 'No', v=>v, truncEcon?'warn':'ok');
+  setMetric('o_truncEcon', factorPosEcon1 < 0.5 ? '⚠ Posición extrema' : 'No', v=>v, truncEcon?'warn':'ok');
   setMetric('o_IF3i1', r1(IF3_int1), v=>v, 'neu');
   setMetric('o_IVR1h', IVR1h, fmt1);
   setMetric('o_IAEc_proj', IAEc_proj, r0, 'neu');
@@ -2271,22 +2277,23 @@ function compute() {
   setMetric('o_brechaOut', r0(brechaIUE), v=>v, brechaIUE>=46?'pos':brechaIUE>=26?'warn':'ok');
   setMetric('o_presAlt', presionAlternancia ? '⚠ TRUE' : 'FALSE', v=>v, presionAlternancia?'warn':'ok');
 
-  setVelBar('vbar_c1','vnum_c1', Vel1c, TECHO_CIVIL * 2);
-  setVelBar('vbar_e1','vnum_e1', Vel1e, TECHO_ECON  * 2);
+  setVelBar('vbar_c1','vnum_c1', Vel1c, 20);
+  setVelBar('vbar_e1','vnum_e1', Vel1e, 20);
 
   // Tab 2: IVR₅/IVR₂₀
   setMetric('o_Vel5c',  Vel5c,  fmtVel);
   setMetric('o_Vel5e',  Vel5e,  fmtVel);
   setMetric('o_IVR5h',  IVR5h,  fmt1);
+  setMetric('o_factorPosEcon5', r1(factorPosEcon5) + (factorPosEcon5 < 0.5 ? ' ⚠' : ''), v=>v, factorPosEcon5 < 0.5 ? 'warn' : 'ok');
   setMetric('o_Vel20c', Vel20c, fmtVel);
   setMetric('o_Vel20e', Vel20e, fmtVel);
   setMetric('o_IVR20h', IVR20h, fmt1);
   setMetric('o_flipCivil', signFlipCivil ? '⚠ INVERSIÓN' : 'Consistente', v=>v, signFlipCivil?'warn':'ok');
   setMetric('o_flipEcon',  signFlipEcon  ? '⚠ INVERSIÓN' : 'Consistente', v=>v, signFlipEcon?'warn':'ok');
 
-  setVelBar('vbar_c1b','vnum_c1b', Vel1c, TECHO_CIVIL * 2);
-  setVelBar('vbar_c5', 'vnum_c5',  Vel5c, TECHO_CIVIL * 2);
-  setVelBar('vbar_c20','vnum_c20', Vel20c, TECHO_CIVIL * 2);
+  setVelBar('vbar_c1b','vnum_c1b', Vel1c, 20);
+  setVelBar('vbar_c5', 'vnum_c5',  Vel5c, 20);
+  setVelBar('vbar_c20','vnum_c20', Vel20c, 20);
 
   const nb = g('narrativeBox');
   if (nb) {
@@ -2294,6 +2301,7 @@ function compute() {
     if (signFlipCivil) msgs.push('eje civil');
     if (signFlipEcon)  msgs.push('eje económico');
     if (presionAlternancia) msgs.push('presión_alternancia activa');
+    if (factorPosEcon1 < 0.5 || factorPosEcon5 < 0.5) msgs.push(`C12 posición extrema: factor_pos_econ_t0=${r1(factorPosEcon1)}, factor_pos_econ_t3=${r1(factorPosEcon5)}`);
     if (msgs.length) nb.innerHTML = `<div class="narrative">⚠ <strong>Trayectoria narrativa obligatoria:</strong> ${msgs.join(' · ')}. Documentar mecanismo de transición (§6.1).</div>`;
     else nb.innerHTML = '';
   }
@@ -2358,6 +2366,7 @@ function compute() {
 <span style="color:var(--text3)">factor_leg_expansión / contracción:</span> ${factLegExp} / ${factLegCon}<br>
 ${cmaAplied?`<span style="color:var(--amber)">CMA aplicado: factor=${r1(cmaFactor)} (ajuste_inflac=${r0(adjInflac*100)}%)</span><br>`:''}
 ${c9Active?`<span style="color:var(--amber)">C9 absorción institucional: factor_absorción=${r1(c9Factor)} · IF2c_ef_post_C9=${r1(IF2c_eff)} (bruto=${IF2c_raw})</span><br>`:''}
+${factorPosEcon1 < 0.5 ? `<span style="color:var(--amber)">C12 posición extrema: factor_pos_econ=${r1(factorPosEcon1)} (x_econ=${r1(x_econ_1)}) · RSA Amplio activo</span><br>` : ''}
 ${(truncCivil||truncEcon)?`<span style="color:var(--amber)">velocidad_truncada: civil=${truncCivil} (bruta=${r1(Vel1c_bruta)}) econ=${truncEcon} (bruta=${r1(Vel1e_bruta)})</span><br>`:''}
 <span style="color:var(--text3)">IVR₁_civil / IVR₁_econ / IVR₁_horiz:</span> ${fmt1(IVR1c)} / ${fmt1(IVR1e)} / ${fmt1(IVR1h)}<br>
 <span style="color:var(--text3)">Vel₁_civil_ef / Vel₁_econ_ef:</span> ${fmtVel(Vel1c)} / ${fmtVel(Vel1e)}<br>
@@ -2386,6 +2395,7 @@ ${represivo?'<span style="color:var(--red)">⚠ IAEc_represivo ACTIVO — Protoc
     Vel1c, Vel1e, Vel5c, Vel5e, Vel20c, Vel20e,
     ivActivo, ivRama, ivVel,
     stateBuildingLimit, satObligatorio: satConds===3,
+    factorPosEcon1, factorPosEcon5,
     classif, caseName: g('caseName').value || 'Caso'
   };
 
