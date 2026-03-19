@@ -2139,21 +2139,23 @@ function drawTriangle() {
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Democratic rhombus
-  const romboPts = [];
-  for (let iae = 15; iae <= 55; iae += 2) {
-    const lim = iae >= 35 ? 30*(55-iae)/20 : 30*(iae-15)/20;
-    romboPts.push(toScreen(iae, -lim));
-  }
-  for (let iae = 55; iae >= 15; iae -= 2) {
-    const lim = iae >= 35 ? 30*(55-iae)/20 : 30*(iae-15)/20;
-    romboPts.push(toScreen(iae, lim));
-  }
+  // Democratic rhombus — §2.6
+  // 4 exact vertices: top (IAE=15, IUEe=0), left-peak (IAE=35, IUEe=−30),
+  // bottom (IAE=55, IUEe=0), right-peak (IAE=35, IUEe=+30)
+  // Sides are straight lines between vertices (true rhombus per Codebook)
+  const [rombo_top_x,   rombo_top_y]   = toScreen(15, 0);
+  const [rombo_left_x,  rombo_left_y]  = toScreen(35, -30);
+  const [rombo_bot_x,   rombo_bot_y]   = toScreen(55, 0);
+  const [rombo_right_x, rombo_right_y] = toScreen(35, 30);
+
   ctx.beginPath();
-  romboPts.forEach(([x,y],i) => i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  ctx.moveTo(rombo_top_x,   rombo_top_y);
+  ctx.lineTo(rombo_left_x,  rombo_left_y);
+  ctx.lineTo(rombo_bot_x,   rombo_bot_y);
+  ctx.lineTo(rombo_right_x, rombo_right_y);
   ctx.closePath();
   ctx.fillStyle   = 'rgba(62,199,138,0.05)';
-  ctx.strokeStyle = 'rgba(62,199,138,0.25)';
+  ctx.strokeStyle = 'rgba(62,199,138,0.3)';
   ctx.lineWidth = 1;
   ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
   ctx.fill();
