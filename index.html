@@ -2140,13 +2140,12 @@ function drawTriangle() {
   ctx.stroke();
 
   // Democratic rhombus — §2.6
-  // 4 exact vertices: top (IAE=15, IUEe=0), left-peak (IAE=35, IUEe=−30),
-  // bottom (IAE=55, IUEe=0), right-peak (IAE=35, IUEe=+30)
-  // Sides are straight lines between vertices (true rhombus per Codebook)
+  // IUEe=±100 maps to the triangle edges at any given IAE level.
+  // Lateral vertices touch the triangle edges at IAE=35.
   const [rombo_top_x,   rombo_top_y]   = toScreen(15, 0);
-  const [rombo_left_x,  rombo_left_y]  = toScreen(35, -30);
+  const [rombo_left_x,  rombo_left_y]  = toScreen(35, -100);
   const [rombo_bot_x,   rombo_bot_y]   = toScreen(55, 0);
-  const [rombo_right_x, rombo_right_y] = toScreen(35, 30);
+  const [rombo_right_x, rombo_right_y] = toScreen(35, 100);
 
   ctx.beginPath();
   ctx.moveTo(rombo_top_x,   rombo_top_y);
@@ -2251,7 +2250,7 @@ function drawTriangle() {
 
   // Main point t=0
   const isInRombo = d.IAE >= 15 && d.IAE <= 55 &&
-    Math.abs(d.IUEe) <= (d.IAE>=35 ? 30*(55-d.IAE)/20 : 30*(d.IAE-15)/20);
+    Math.abs(d.IUEe) <= (d.IAE>=35 ? 100*(55-d.IAE)/20 : 100*(d.IAE-15)/20);
   const ptColor = d.stateBuildingLimit ? '#9b7fea'
     : d.satObligatorio ? '#e05c5c'
     : isInRombo ? '#3ec78a'
