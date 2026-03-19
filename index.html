@@ -2031,15 +2031,13 @@ function compute() {
   const ampIC1econ = IF2src === 'GUBERNAMENTAL' ? (1 + IC1_inst / 100) : (1 + IC1 / 100);
 
   // C10 (V1.5): Corrección de doble contabilización II1 / factor_leg_contracción
-  // en eje económico. Cuando factor_leg_contracción = 1.0, el Congreso acompaña
-  // o es neutral frente a la contracción: su capacidad de bloqueo ya está
-  // capturada en el factor legislativo. Aplicar II1 completo sobreestima el freno
-  // porque II1_proc y factor_leg_contracción miden parcialmente lo mismo.
-  // Solución: cuando fLegCon = 1.0, solo entra II1_soc como freno cultural.
-  // Cuando fLegCon < 1.0, hay bloqueo legislativo real → II1 completo aplica.
-  const freno_II1_econ = (IVR1e_tent < 0 && fLegCon >= 1.0)
+  // Umbral corregido: >= 0.85 (no solo = 1.0).
+  // fLegCon = 1.0 (apoyo activo) o = 0.85 (neutral/parcial): el freno legislativo
+  // es mínimo o inexistente → II1_proc ya está capturado, solo entra II1_soc.
+  // fLegCon = 0.65 (bloqueo legislativo real activo): II1 completo aplica.
+  const freno_II1_econ = (IVR1e_tent < 0 && fLegCon >= 0.85)
     ? (1 - II1s / 100)   // solo freno social/cultural
-    : (1 - II1 / 100);   // freno institucional completo
+    : (1 - II1 / 100);   // freno institucional completo (bloqueo real)
 
   let Vel1e_bruta = IVR1e
     * ampIC1econ
@@ -2132,9 +2130,9 @@ function compute() {
   else                          factII2_econ_proj = 1.0;
 
   // C10 también en IVR₅: freno_II1_econ_proj usa II1_soc proyectado
-  // cuando fLegCon = 1.0 (condición persiste en horizonte 5)
-  const freno_II1_econ_proj = (IVR5e < 0 && fLegCon >= 1.0)
-    ? (1 - II1s / 100)      // II1_soc no se erosiona con antiSist (solo II1 completo)
+  // cuando fLegCon >= 0.85 (condición persiste en horizonte 5)
+  const freno_II1_econ_proj = (IVR5e < 0 && fLegCon >= 0.85)
+    ? (1 - II1s / 100)
     : (1 - II1_proj / 100);
 
   // §5.2: Vel₅ usa (1+IC1/100) COMPLETO en ambos ejes según tabla §5.4.
@@ -2258,7 +2256,7 @@ function compute() {
   setMetric('o_IC2econEf', IC2_econ_eff, r0, 'neu');
   setMetric('o_fII2e', factII2_econ, v=>r1(v));
   setMetric('o_ampIC1econ', r1(ampIC1econ), v=>v, 'neu');
-  setMetric('o_frenoII1econ', r1(freno_II1_econ), v=>v + (fLegCon >= 1.0 && IVR1e_tent < 0 ? ' (II1_soc)' : ' (II1)'), 'neu');
+  setMetric('o_frenoII1econ', r1(freno_II1_econ), v=>v + (fLegCon >= 0.85 && IVR1e_tent < 0 ? ' (II1_soc)' : ' (II1)'), 'neu');
   setMetric('o_cmaFactor', cmaAplied ? r1(cmaFactor) : 'N/A', v=>v, cmaAplied?'warn':'neu');
   setMetric('o_Vel1e_bruta', Vel1e_bruta, fmtVel);
   setMetric('o_Vel1e', Vel1e, fmtVel);
@@ -2369,7 +2367,7 @@ ${(truncCivil||truncEcon)?`<span style="color:var(--amber)">velocidad_truncada: 
 <span style="color:var(--text3)">RSA:</span> ${rsaLabels[rsaLevel]} · Amplificador_IC1_econ: ${r1(ampIC1econ)}<br>
 <span style="color:var(--text3)">IC1_inst:</span> ${r1(IC1_inst)} · Factor_amort_cultural: ${r1(factCult)}<br>
 <span style="color:var(--text3)">restricción_externa:</span> ${external?'TRUE ('+dirExt+')':'FALSE'}<br>
-<span style="color:var(--text3)">Freno_II1_econ:</span> ${r1(freno_II1_econ)}${fLegCon >= 1.0 && IVR1e_tent < 0 ? ' (C10: usando II1_soc='+r0(II1s)+'; fLegCon=1.0)' : ' (II1 completo)'}<br>
+<span style="color:var(--text3)">Freno_II1_econ:</span> ${r1(freno_II1_econ)}${fLegCon >= 0.85 && IVR1e_tent < 0 ? ' (C10: usando II1_soc='+r0(II1s)+'; fLegCon≥0.85)' : ' (II1 completo)'}<br>
 <span style="color:var(--text3)">Factor_II1:</span> ${r1(factII1)} · Factor_II2_econ: ${r1(factII2_econ)}<br>
 <span style="color:var(--text3)">IRR:</span> golpe=${IRR_golpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} autogolpe=${IRR_autogolpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} colapso=${IRR_colapso?'<span style="color:var(--red)">TRUE</span>':'FALSE'}<br>
 <span style="color:var(--text3)">IV:</span> ${ivActivo?`<span style="color:var(--amber)">TRUE Rama ${ivRama} — ${fmtVel(ivVel)}</span>`:'FALSE'}<br>
