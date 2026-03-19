@@ -3,131 +3,224 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Modelo de Espectro Político — Calculadora V1.1</title>
+<title>MEP — Calculadora V1.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
-
 :root {
-  --bg: #0d0f12;
-  --bg2: #13161b;
-  --bg3: #1a1e26;
-  --border: #252a35;
-  --border2: #2e3545;
-  --text: #c8cdd8;
-  --text2: #7a8499;
-  --text3: #4a5268;
-  --accent: #4a90d9;
-  --accent2: #2d6bb5;
-  --green: #3dbd8a;
-  --amber: #e8a53d;
-  --red: #d9534a;
-  --purple: #8b67d9;
-  --mono: 'IBM Plex Mono', monospace;
-  --sans: 'IBM Plex Sans', sans-serif;
+  --bg:       #0b0c0f;
+  --bg1:      #101218;
+  --bg2:      #161820;
+  --bg3:      #1c1f28;
+  --bg4:      #222635;
+  --border:   rgba(255,255,255,0.06);
+  --border2:  rgba(255,255,255,0.12);
+  --text:     #d4d8e8;
+  --text2:    #7e879f;
+  --text3:    #424c62;
+  --accent:   #5b8af5;
+  --accent2:  #3b6de0;
+  --accentL:  rgba(91,138,245,0.12);
+  --green:    #3ec78a;
+  --greenL:   rgba(62,199,138,0.1);
+  --amber:    #f0a843;
+  --amberL:   rgba(240,168,67,0.1);
+  --red:      #e05c5c;
+  --redL:     rgba(224,92,92,0.1);
+  --purple:   #9b7fea;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --r: 6px;
+  --r2: 10px;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-/* ── LAYOUT ── */
-.shell {
-  display: grid;
-  grid-template-columns: 320px 1fr;
-  grid-template-rows: 48px 1fr;
-  height: 100vh;
-  overflow: hidden;
-}
-
-/* ── HEADER ── */
-.header {
-  grid-column: 1 / -1;
-  background: var(--bg2);
-  border-bottom: 1px solid var(--border);
+/* ── TOPBAR ─────────────────────────────────────────────────────── */
+.topbar {
   display: flex;
   align-items: center;
-  padding: 0 20px;
   gap: 16px;
+  padding: 0 24px;
+  height: 52px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
-.header-logo {
+.topbar-logo {
   font-family: var(--mono);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   color: var(--accent);
   text-transform: uppercase;
 }
-.header-sep { width: 1px; height: 20px; background: var(--border2); }
-.header-title {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text2);
-  letter-spacing: 0.05em;
-}
-.header-version {
-  margin-left: auto;
+.topbar-sep { width: 1px; height: 18px; background: var(--border2); }
+.topbar-title { font-size: 13px; color: var(--text2); font-weight: 300; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.version-pill {
   font-family: var(--mono);
   font-size: 10px;
   color: var(--text3);
   background: var(--bg3);
   border: 1px solid var(--border);
   padding: 2px 8px;
-  border-radius: 3px;
+  border-radius: 20px;
 }
 
-/* ── SIDEBAR ── */
-.sidebar {
-  background: var(--bg2);
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-  overflow-x: hidden;
+/* ── STEP NAV ────────────────────────────────────────────────────── */
+.stepnav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 24px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow-x: auto;
 }
-.sidebar::-webkit-scrollbar { width: 4px; }
-.sidebar::-webkit-scrollbar-track { background: var(--bg2); }
-.sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
-
-.section-header {
-  padding: 10px 16px 6px;
+.stepnav::-webkit-scrollbar { display: none; }
+.step-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text3);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  position: relative;
+}
+.step-btn:hover { color: var(--text2); }
+.step-btn.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.step-btn.done { color: var(--text2); }
+.step-num {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
   font-family: var(--mono);
   font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.step-btn.active .step-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.step-btn.done .step-num {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.step-arrow { color: var(--text3); font-size: 10px; padding: 0 4px; }
+
+/* ── MAIN LAYOUT ─────────────────────────────────────────────────── */
+.app {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ─────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--bg1);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+/* Panels (one per step) */
+.panel { display: none; flex-direction: column; flex: 1; }
+.panel.active { display: flex; }
+
+.panel-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.panel-sub {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+
+/* Section groups */
+.sgroup { padding: 0; }
+.sgroup-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px 8px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text3);
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
   position: sticky;
   top: 0;
+  background: var(--bg1);
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
-.section-dot {
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
+.sgroup-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0;
 }
-.section-dot.green { background: var(--green); }
-.section-dot.amber { background: var(--amber); }
-.section-dot.red { background: var(--red); }
-.section-dot.purple { background: var(--purple); }
+.sgroup-dot.g { background: var(--green); }
+.sgroup-dot.a { background: var(--amber); }
+.sgroup-dot.r { background: var(--red); }
+.sgroup-dot.p { background: var(--purple); }
 
-.field-group { padding: 8px 16px; border-bottom: 1px solid var(--border); }
-
-.field-label {
+/* Field */
+.field {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.field:last-child { border-bottom: none; }
+.field-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 4px;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 .field-name {
   font-family: var(--mono);
@@ -135,536 +228,1364 @@ body {
   font-weight: 500;
   color: var(--text);
 }
+.field-ref {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text3);
+}
 .field-val {
   font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--accent);
-  min-width: 32px;
+  min-width: 40px;
   text-align: right;
 }
 .field-desc {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text3);
-  margin-bottom: 5px;
-  line-height: 1.35;
+  line-height: 1.4;
+  margin-bottom: 7px;
 }
+.field-anchors {
+  display: flex;
+  gap: 0;
+  margin-bottom: 7px;
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.anchor-item {
+  flex: 1;
+  padding: 3px 5px;
+  font-size: 9px;
+  font-family: var(--mono);
+  color: var(--text3);
+  border-right: 1px solid var(--border);
+  text-align: center;
+  line-height: 1.3;
+}
+.anchor-item:last-child { border-right: none; }
+.anchor-item span { display: block; font-size: 8px; color: var(--text3); opacity: 0.6; }
 
+/* Range */
 input[type=range] {
   -webkit-appearance: none;
   width: 100%;
   height: 3px;
-  background: var(--border2);
+  background: var(--bg4);
   border-radius: 2px;
   outline: none;
   cursor: pointer;
 }
 input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 12px; height: 12px;
+  width: 14px; height: 14px;
   border-radius: 50%;
   background: var(--accent);
   cursor: pointer;
-  border: 2px solid var(--bg2);
+  border: 2px solid var(--bg1);
+  box-shadow: 0 0 0 1px var(--accent);
   transition: transform 0.1s;
 }
 input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 9px;
+  font-family: var(--mono);
+  color: var(--text3);
+}
 
-.select-field {
+/* Text / number input */
+input[type=text], input[type=number] {
   width: 100%;
   background: var(--bg3);
   border: 1px solid var(--border2);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 10px;
-  padding: 4px 8px;
-  border-radius: 3px;
-  cursor: pointer;
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: var(--r);
   outline: none;
+  transition: border-color 0.15s;
 }
-.select-field:focus { border-color: var(--accent); }
+input[type=text]:focus, input[type=number]:focus { border-color: var(--accent); }
 
-.checkbox-row {
+/* Select */
+select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: var(--r);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237e879f' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+select:focus { border-color: var(--accent); }
+
+/* Checkbox */
+.check-field {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
   cursor: pointer;
 }
-.checkbox-row input[type=checkbox] { cursor: pointer; accent-color: var(--accent); }
-.checkbox-label { font-family: var(--mono); font-size: 10px; color: var(--text2); }
-
-/* ── MAIN PANEL ── */
-.main {
-  display: grid;
-  grid-template-rows: 1fr 280px;
-  overflow: hidden;
+.check-field:last-child { border-bottom: none; }
+.check-field input[type=checkbox] {
+  width: 14px; height: 14px;
+  margin-top: 1px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.check-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text2);
+  line-height: 1.5;
+  cursor: pointer;
+}
+.check-sub {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 2px;
 }
 
-.canvas-area {
-  position: relative;
+/* Check protocolo (procedural boxes) */
+.check-proto {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--r);
+  padding: 10px 14px;
+  margin: 12px 24px;
+}
+.check-proto.green { border-left-color: var(--green); }
+.check-proto.red { border-left-color: var(--red); }
+.check-proto-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+  margin-bottom: 6px;
+}
+.check-proto.green .check-proto-title { color: var(--green); }
+.check-proto.red .check-proto-title { color: var(--red); }
+.check-proto-q {
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+.check-proto-q:last-child { margin-bottom: 0; }
+.check-btn-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.check-btn {
+  flex: 1;
+  padding: 5px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  background: var(--bg4);
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.check-btn:hover { border-color: var(--accent); color: var(--text); }
+.check-btn.selected-yes { background: var(--greenL); border-color: var(--green); color: var(--green); }
+.check-btn.selected-no { background: var(--redL); border-color: var(--red); color: var(--red); }
+
+/* Nav buttons */
+.panel-nav {
+  padding: 16px 24px;
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+.btn-primary {
+  flex: 1;
+  padding: 9px 16px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--r);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: var(--accent2); }
+.btn-secondary {
+  padding: 9px 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  color: var(--text2);
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--text); }
+.btn-calc {
+  flex: 1;
+  padding: 9px 16px;
+  background: linear-gradient(135deg, var(--accent), var(--purple));
+  border: none;
+  border-radius: var(--r);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: opacity 0.15s;
+}
+.btn-calc:hover { opacity: 0.88; }
+
+/* ── MAIN (right side) ───────────────────────────────────────────── */
+.main-area {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   background: var(--bg);
 }
 
-canvas#triangleCanvas {
+/* Triangle canvas */
+.triangle-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+canvas#tri {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* ── OUTPUT PANEL ── */
-.output-panel {
-  background: var(--bg2);
+/* Output tabs */
+.out-tabbar {
+  display: flex;
+  gap: 0;
+  background: var(--bg1);
   border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  overflow: hidden;
+  flex-shrink: 0;
 }
-
-.out-col {
-  padding: 12px 14px;
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-}
-.out-col:last-child { border-right: none; }
-.out-col::-webkit-scrollbar { width: 3px; }
-.out-col::-webkit-scrollbar-thumb { background: var(--border2); }
-
-.out-title {
+.out-tab {
+  flex: 1;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-top: 2px solid transparent;
+  color: var(--text3);
   font-family: var(--mono);
   font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.out-tab:last-child { border-right: none; }
+.out-tab:hover { color: var(--text2); }
+.out-tab.active { color: var(--text); border-top-color: var(--accent); background: var(--bg2); }
+
+/* Output content */
+.out-content {
+  display: none;
+  background: var(--bg2);
+  padding: 16px 20px;
+  overflow-y: auto;
+  height: 260px;
+  flex-shrink: 0;
+}
+.out-content.active { display: block; }
+.out-content::-webkit-scrollbar { width: 4px; }
+.out-content::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+/* Output grid */
+.out-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.out-grid.cols4 { grid-template-columns: repeat(4, 1fr); }
+.out-grid.cols2 { grid-template-columns: repeat(2, 1fr); }
+
+.out-block {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 12px 14px;
+}
+.out-block-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text3);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
 }
-
 .out-metric {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 2px 0;
+  padding: 3px 0;
   border-bottom: 1px solid var(--border);
 }
 .out-metric:last-child { border-bottom: none; }
-.out-key {
+.out-k {
+  font-size: 10px;
   font-family: var(--mono);
-  font-size: 9px;
   color: var(--text2);
-  flex-shrink: 0;
-  padding-right: 6px;
 }
 .out-v {
   font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 600;
-  text-align: right;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
 }
 .out-v.pos { color: var(--red); }
 .out-v.neg { color: var(--green); }
-.out-v.neu { color: var(--text); }
 .out-v.warn { color: var(--amber); }
 .out-v.info { color: var(--accent); }
+.out-v.ok { color: var(--green); }
 
-.flag-row {
+/* Velocity bar */
+.vel-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 0;
+  gap: 8px;
+  padding: 4px 0;
   border-bottom: 1px solid var(--border);
 }
-.flag-row:last-child { border-bottom: none; }
-.flag-dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.flag-dot.on { background: var(--red); }
-.flag-dot.off { background: var(--border2); }
-.flag-dot.warn { background: var(--amber); }
-.flag-name {
-  font-family: var(--mono);
-  font-size: 9px;
-  color: var(--text2);
-  flex: 1;
-}
-.flag-val {
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 600;
-}
-.flag-val.on { color: var(--red); }
-.flag-val.off { color: var(--text3); }
-.flag-val.warn { color: var(--amber); }
+.vel-row:last-child { border-bottom: none; }
+.vel-label { font-family: var(--mono); font-size: 9px; color: var(--text2); min-width: 80px; }
+.vel-bar-wrap { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; position: relative; }
+.vel-center { position: absolute; left: 50%; top: 0; height: 100%; width: 1px; background: var(--border2); }
+.vel-bar { height: 100%; border-radius: 2px; position: absolute; top: 0; transition: all 0.3s; }
+.vel-num { font-family: var(--mono); font-size: 10px; font-weight: 500; min-width: 70px; text-align: right; }
 
-.rsa-badge {
-  display: inline-block;
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 2px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+/* Flag rows */
+.flag-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
-.rsa-A { background: #1a2e1a; color: var(--green); border: 1px solid var(--green); }
-.rsa-M { background: #2a2010; color: var(--amber); border: 1px solid var(--amber); }
-.rsa-W { background: #2a1010; color: var(--red); border: 1px solid var(--red); }
-
-.calc-btn {
-  display: block;
-  width: calc(100% - 32px);
-  margin: 10px 16px;
-  padding: 8px;
-  background: var(--accent2);
-  border: 1px solid var(--accent);
-  color: #fff;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  border-radius: 3px;
-  transition: background 0.15s;
-}
-.calc-btn:hover { background: var(--accent); }
-
-.narrative-box {
-  font-size: 10px;
-  color: var(--text2);
-  line-height: 1.5;
+.flag-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   background: var(--bg3);
   border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 6px 8px;
-  margin-top: 4px;
+  border-radius: var(--r);
+  padding: 7px 10px;
+}
+.flag-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+.flag-dot.on { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.flag-dot.warn { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+.flag-dot.off { background: var(--bg4); }
+.flag-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.flag-name { font-family: var(--mono); font-size: 9px; color: var(--text2); flex: 1; }
+.flag-val { font-family: var(--mono); font-size: 9px; font-weight: 500; }
+.flag-val.on { color: var(--red); }
+.flag-val.warn { color: var(--amber); }
+.flag-val.off { color: var(--text3); }
+.flag-val.ok { color: var(--green); }
+
+/* RSA badge */
+.rsa-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  padding: 4px 10px; border-radius: 20px;
+  border: 1px solid;
+}
+.rsa-A { background: var(--greenL); color: var(--green); border-color: var(--green); }
+.rsa-M { background: var(--amberL); color: var(--amber); border-color: var(--amber); }
+.rsa-W { background: var(--redL); color: var(--red); border-color: var(--red); }
+
+/* Narrative box */
+.narrative {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r);
+  padding: 10px 14px;
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-top: 10px;
+}
+
+/* Check status badge */
+.check-status {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--mono); font-size: 9px;
+  padding: 2px 7px; border-radius: 20px;
+}
+.check-status.done { background: var(--greenL); color: var(--green); }
+.check-status.pending { background: var(--amberL); color: var(--amber); }
+
+/* ── INFO TOOLTIP ─────────────────────────────────────────────────── */
+.tip {
+  display: inline-block;
+  width: 13px; height: 13px;
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  text-align: center;
+  font-size: 8px;
+  line-height: 12px;
+  color: var(--text3);
+  cursor: help;
+  position: relative;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.tip:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%; top: 18px;
+  transform: translateX(-50%);
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 6px 10px;
+  font-size: 10px;
+  color: var(--text2);
+  white-space: normal;
+  width: 220px;
+  z-index: 999;
+  line-height: 1.4;
+}
+
+/* ── IF VELOCITY PREVIEW ──────────────────────────────────────────── */
+.if-velocity {
+  background: var(--bg3);
+  border-radius: var(--r);
+  padding: 6px 10px;
+  margin-top: 6px;
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text3);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.if-velocity .vel-ok { color: var(--green); }
+.if-velocity .vel-warn { color: var(--amber); }
+.if-velocity .vel-bad { color: var(--red); }
+
+/* Asym warning */
+.asym-warn {
+  background: var(--amberL);
+  border: 1px solid var(--amber);
+  border-radius: var(--r);
+  padding: 7px 12px;
+  font-size: 11px;
+  color: var(--amber);
+  margin: 8px 24px;
+  display: none;
+}
+.asym-warn.visible { display: block; }
+
+/* ── RESPONSIVE SPLIT OVERRIDE ────────────────────────────────────── */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: 1fr 420px; }
+  .main-area { grid-row: 1; }
+  .sidebar { grid-row: 2; height: 420px; }
 }
 </style>
 </head>
 <body>
-<div class="shell">
 
-<!-- HEADER -->
-<header class="header">
-  <span class="header-logo">MEP</span>
-  <div class="header-sep"></div>
-  <span class="header-title">Modelo de Espectro Político — Calculadora Interactiva</span>
-  <span class="header-version">V1.1</span>
+<!-- TOPBAR -->
+<header class="topbar">
+  <span class="topbar-logo">MEP</span>
+  <div class="topbar-sep"></div>
+  <span class="topbar-title">Modelo de Espectro Político — Calculadora Interactiva</span>
+  <div class="topbar-right">
+    <span id="checkStatus" class="check-status pending">⚪ Checks pendientes</span>
+    <span class="version-pill">V1.1</span>
+  </div>
 </header>
 
-<!-- SIDEBAR: INPUTS -->
-<aside class="sidebar" id="sidebar">
+<!-- STEP NAV -->
+<nav class="stepnav">
+  <button class="step-btn active" onclick="goStep(0)">
+    <span class="step-num">1</span>Caso & Posición
+  </button>
+  <span class="step-arrow">›</span>
+  <button class="step-btn" onclick="goStep(1)">
+    <span class="step-num">2</span>Checks §2.2.4
+  </button>
+  <span class="step-arrow">›</span>
+  <button class="step-btn" onclick="goStep(2)">
+    <span class="step-num">3</span>Fuerzas
+  </button>
+  <span class="step-arrow">›</span>
+  <button class="step-btn" onclick="goStep(3)">
+    <span class="step-num">4</span>Checks Anti-Nivel
+  </button>
+  <span class="step-arrow">›</span>
+  <button class="step-btn" onclick="goStep(4)">
+    <span class="step-num">5</span>Catalizadores
+  </button>
+  <span class="step-arrow">›</span>
+  <button class="step-btn" onclick="goStep(5)">
+    <span class="step-num">6</span>Inhibidores
+  </button>
+  <span class="step-arrow">›</span>
+  <button class="step-btn" onclick="goStep(6)">
+    <span class="step-num">7</span>Flags & Módulos
+  </button>
+</nav>
 
-  <!-- META -->
-  <div class="section-header"><span class="section-dot"></span>Caso</div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">País / Caso</span></div>
-    <input type="text" id="caseName" value="Caso sin nombre" style="width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:3px;outline:none;">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">t=0 (año)</span></div>
-    <input type="number" id="year0" value="2024" min="1800" max="2100" style="width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:3px;outline:none;">
-  </div>
+<div class="app">
 
-  <!-- PARTE II: ÍNDICES DE POSICIÓN -->
-  <div class="section-header"><span class="section-dot"></span>§2 · Índices de Posición</div>
+<!-- ── SIDEBAR ──────────────────────────────────────────────────── -->
+<aside class="sidebar">
 
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IAEc efectivo</span><span class="field-val" id="v_IAEc">50</span></div>
-    <div class="field-desc">Alcance estatal civil. 0=mínimo, 100=máximo.</div>
-    <input type="range" id="IAEc" min="0" max="100" value="50" oninput="sync('IAEc'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IAEe efectivo</span><span class="field-val" id="v_IAEe">50</span></div>
-    <div class="field-desc">Alcance estatal económico. 0=mínimo, 100=máximo.</div>
-    <input type="range" id="IAEe" min="0" max="100" value="50" oninput="sync('IAEe'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IUE ajustado</span><span class="field-val" id="v_IUE">0</span></div>
-    <div class="field-desc">−100=igualitario-universalista · 0=neutro · +100=identitario-particularista</div>
-    <input type="range" id="IUE" min="-100" max="100" value="0" oninput="sync('IUE'); compute()">
-  </div>
-
-  <!-- Correctores -->
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">Inflación anual (%)</span><span class="field-val" id="v_inflation">10</span></div>
-    <div class="field-desc">Si &gt;100% activa corrector hiperinflación en IAEe.</div>
-    <input type="range" id="inflation" min="0" max="500" value="10" oninput="sync('inflation'); compute()">
-  </div>
-
-  <!-- PARTE III: FUERZAS -->
-  <div class="section-header"><span class="section-dot green"></span>§3 · Fuerzas (ventana t−5 a t=0)</div>
-
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IF1c — Expansión civil</span><span class="field-val" id="v_IF1c">10</span></div>
-    <div class="field-desc">Momentum de cambio hacia mayor IAEc en la ventana.</div>
-    <input type="range" id="IF1c" min="0" max="100" value="10" oninput="sync('IF1c'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IF1e — Expansión económica</span><span class="field-val" id="v_IF1e">10</span></div>
-    <div class="field-desc">Momentum de cambio hacia mayor IAEe en la ventana.</div>
-    <input type="range" id="IF1e" min="0" max="100" value="10" oninput="sync('IF1e'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IF2c — Expansión liberal civil</span><span class="field-val" id="v_IF2c">8</span></div>
-    <div class="field-desc">Presión hacia menor IAEc (apertura civil).</div>
-    <input type="range" id="IF2c" min="0" max="100" value="8" oninput="sync('IF2c'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IF2e — Expansión liberal econ.</span><span class="field-val" id="v_IF2e">8</span></div>
-    <div class="field-desc">Presión hacia menor IAEe (liberalización económica).</div>
-    <input type="range" id="IF2e" min="0" max="100" value="8" oninput="sync('IF2e'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IF3_base</span><span class="field-val" id="v_IF3b">5</span></div>
-    <div class="field-desc">Deriva cultural lenta (generacional).</div>
-    <input type="range" id="IF3b" min="0" max="100" value="5" oninput="sync('IF3b'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IF3_shock</span><span class="field-val" id="v_IF3s">10</span></div>
-    <div class="field-desc">Deriva cultural rápida (polarización, años).</div>
-    <input type="range" id="IF3s" min="0" max="100" value="10" oninput="sync('IF3s'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IF3 dirección</span></div>
-    <select id="IF3dir" class="select-field" onchange="compute()">
-      <option value="-1">− Igualitario-universalista</option>
-      <option value="1">+ Identitario-particularista</option>
-    </select>
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IF2_fuente</span></div>
-    <select id="IF2src" class="select-field" onchange="compute()">
-      <option value="SOCIAL">SOCIAL (default)</option>
-      <option value="GUBERNAMENTAL">GUBERNAMENTAL</option>
-      <option value="EXTERNA">EXTERNA</option>
-    </select>
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">factor_legislativo</span></div>
-    <select id="factLeg" class="select-field" onchange="compute()">
-      <option value="1.00">1.00 — Mayoría ejecutivo</option>
-      <option value="0.85">0.85 — Minoría con acuerdos</option>
-      <option value="0.65">0.65 — Minoría sin acuerdos</option>
-    </select>
+<!-- ═══════════════════ PANEL 0: CASO & POSICIÓN ═══════════════════ -->
+<div class="panel active" id="panel-0">
+  <div class="panel-header">
+    <div class="panel-title">Caso y posición inicial</div>
+    <div class="panel-sub">§2 · Índices de Posición en t=0</div>
   </div>
 
-  <!-- PARTE IV: CATALIZADORES E INHIBIDORES -->
-  <div class="section-header"><span class="section-dot amber"></span>§4 · Catalizadores e Inhibidores</div>
-
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IC1 — Liderazgo personalizado</span><span class="field-val" id="v_IC1">30</span></div>
-    <div class="field-desc">0=sin liderazgo personalizado · 100=culto y control total</div>
-    <input type="range" id="IC1" min="0" max="100" value="30" oninput="sync('IC1'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">IC2 — Crisis/Bonanza</span><span class="field-val" id="v_IC2">15</span></div>
-    <div class="field-desc">−100=bonanza · 0=neutro · +100=crisis aguda</div>
-    <input type="range" id="IC2" min="-100" max="100" value="15" oninput="sync('IC2'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label">
-      <label class="checkbox-row">
-        <input type="checkbox" id="IC3" onchange="compute()">
-        <span class="checkbox-label">IC3 — Ventana de Reforma activa</span>
-      </label>
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot"></span>Identificación del caso</div>
+    <div class="field">
+      <div class="field-row"><span class="field-name">País / Caso</span></div>
+      <input type="text" id="caseName" value="Caso sin nombre" oninput="compute()">
+    </div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">t=0 (año)</span>
+        <span class="field-ref">§9.1</span>
+      </div>
+      <input type="number" id="year0" value="2024" min="1800" max="2100" oninput="compute()">
     </div>
   </div>
 
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">II1_proc</span><span class="field-val" id="v_II1p">45</span></div>
-    <div class="field-desc">Legitimidad procedimental / veto institucional efectivo.</div>
-    <input type="range" id="II1p" min="0" max="100" value="45" oninput="sync('II1p'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">II1_soc</span><span class="field-val" id="v_II1s">50</span></div>
-    <div class="field-desc">Legitimidad social / confianza ciudadana en instituciones.</div>
-    <input type="range" id="II1s" min="0" max="100" value="50" oninput="sync('II1s'); compute()">
-  </div>
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot"></span>§2.2 — IAE: Alcance Estatal</div>
 
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">II2b_DimA — Autonomía económica</span><span class="field-val" id="v_II2A">50</span></div>
-    <input type="range" id="II2A" min="0" max="100" value="50" oninput="sync('II2A'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">II2b_DimB — Autonomía informacional</span><span class="field-val" id="v_II2B">50</span></div>
-    <input type="range" id="II2B" min="0" max="100" value="50" oninput="sync('II2B'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">II2b_DimC — Autonomía territorial</span><span class="field-val" id="v_II2C">50</span></div>
-    <div class="field-desc">El subcomponente cultural de DimC alimenta Factor_amortiguación_cultural.</div>
-    <input type="range" id="II2C" min="0" max="100" value="50" oninput="sync('II2C'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">II2b_cultural (subcomp. DimC)</span><span class="field-val" id="v_II2cult">50</span></div>
-    <div class="field-desc">Cultura de autonomía comunitaria. Alimenta Factor_amortiguación_cultural.</div>
-    <input type="range" id="II2cult" min="0" max="100" value="50" oninput="sync('II2cult'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">II2a — Fragmentación constitucional</span><span class="field-val" id="v_II2a">50</span></div>
-    <input type="range" id="II2a" min="0" max="100" value="50" oninput="sync('II2a'); compute()">
-  </div>
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">II2c — Fragmentación supranacional</span><span class="field-val" id="v_II2c">20</span></div>
-    <input type="range" id="II2c" min="0" max="100" value="20" oninput="sync('II2c'); compute()">
-  </div>
-
-  <!-- FLAGS ESPECIALES -->
-  <div class="section-header"><span class="section-dot red"></span>Flags y Módulos</div>
-
-  <div class="field-group">
-    <label class="checkbox-row">
-      <input type="checkbox" id="flagRepresivo" onchange="compute()">
-      <span class="checkbox-label">IAEc_represivo activo (protocolo §1.3)</span>
-    </label>
-  </div>
-  <div class="field-group">
-    <label class="checkbox-row">
-      <input type="checkbox" id="flagExternal" onchange="compute()">
-      <span class="checkbox-label">restricción_externa = TRUE (Troika, FMI, BCE)</span>
-    </label>
-  </div>
-  <div class="field-group">
-    <label class="checkbox-row">
-      <input type="checkbox" id="flagPolarAf" onchange="compute()">
-      <span class="checkbox-label">polarización_afectiva dominante</span>
-    </label>
-  </div>
-  <div class="field-group">
-    <label class="checkbox-row">
-      <input type="checkbox" id="flagAntiSist" onchange="compute()">
-      <span class="checkbox-label">IF1_antisistema supera umbral 15%</span>
-    </label>
-  </div>
-
-  <!-- FF.AA. para IRR -->
-  <div class="field-group">
-    <div class="field-label"><span class="field-name">FF.AA. (control §2.2.1b)</span><span class="field-val" id="v_FFAA">25</span></div>
-    <div class="field-desc">Autonomía política real de las fuerzas armadas.</div>
-    <input type="range" id="FFAA" min="0" max="100" value="25" oninput="sync('FFAA'); compute()">
-  </div>
-  <div class="field-group">
-    <label class="checkbox-row">
-      <input type="checkbox" id="flagBloqueoLeg" onchange="compute()">
-      <span class="checkbox-label">bloqueo_legislativo activo (&lt;40% + ≥2 proyectos bloqueados)</span>
-    </label>
-  </div>
-
-  <button class="calc-btn" onclick="compute()">↻ Recalcular</button>
-</aside>
-
-<!-- MAIN: TRIÁNGULO + OUTPUTS -->
-<main class="main">
-  <div class="canvas-area">
-    <canvas id="triangleCanvas"></canvas>
-  </div>
-
-  <div class="output-panel">
-    <!-- COL 1: Posición -->
-    <div class="out-col">
-      <div class="out-title">Posición t=0</div>
-      <div class="out-metric"><span class="out-key">IAE</span><span class="out-v neu" id="o_IAE">—</span></div>
-      <div class="out-metric"><span class="out-key">IAEc_ef</span><span class="out-v neu" id="o_IAEc">—</span></div>
-      <div class="out-metric"><span class="out-key">IAEe_ef</span><span class="out-v neu" id="o_IAEe">—</span></div>
-      <div class="out-metric"><span class="out-key">IUE_adj</span><span class="out-v neu" id="o_IUE">—</span></div>
-      <div class="out-metric"><span class="out-key">IUEe</span><span class="out-v neu" id="o_IUEe">—</span></div>
-      <div class="out-metric"><span class="out-key">Clasificación</span><span class="out-v info" id="o_class">—</span></div>
-      <div class="out-metric"><span class="out-key">II1</span><span class="out-v neu" id="o_II1">—</span></div>
-      <div class="out-metric"><span class="out-key">II2b</span><span class="out-v neu" id="o_II2b">—</span></div>
-      <div class="out-metric"><span class="out-key">II2</span><span class="out-v neu" id="o_II2">—</span></div>
-      <div class="out-metric"><span class="out-key">IC1_inst</span><span class="out-v neu" id="o_IC1inst">—</span></div>
-      <div class="out-metric"><span class="out-key">Fact.amort.cult.</span><span class="out-v neu" id="o_factCult">—</span></div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IAEc efectivo<span class="tip" data-tip="Índice de Alcance Estatal Civil. Combina libertades civiles, estado de derecho, ecosistema informacional y control FF.AA. Fórmula: FH×0.30 + WJP×0.25 + Ecosistema×0.30 + FFAA×0.15">?</span></span>
+        <span class="field-val" id="v_IAEc">50</span>
+      </div>
+      <div class="field-desc">0 = mínimo alcance civil · 100 = control total</div>
+      <div class="field-anchors">
+        <div class="anchor-item">0–15<span>Mínimo</span></div>
+        <div class="anchor-item">16–35<span>Democracia liberal</span></div>
+        <div class="anchor-item">36–55<span>Moderado-alto</span></div>
+        <div class="anchor-item">56–75<span>Alto</span></div>
+        <div class="anchor-item">76–100<span>Máximo</span></div>
+      </div>
+      <input type="range" id="IAEc" min="0" max="100" value="50" oninput="sync('IAEc');compute()">
+      <div class="range-labels"><span>0</span><span>100</span></div>
     </div>
 
-    <!-- COL 2: IVR₁ -->
-    <div class="out-col">
-      <div class="out-title">IVR₁ — Horizonte 1–3 años</div>
-      <div class="out-metric"><span class="out-key">IVR₁_civil</span><span class="out-v" id="o_IVR1c">—</span></div>
-      <div class="out-metric"><span class="out-key">Vel₁_civil</span><span class="out-v" id="o_Vel1c">—</span></div>
-      <div class="out-metric"><span class="out-key">IVR₁_econ</span><span class="out-v" id="o_IVR1e">—</span></div>
-      <div class="out-metric"><span class="out-key">Vel₁_econ</span><span class="out-v" id="o_Vel1e">—</span></div>
-      <div class="out-metric"><span class="out-key">IVR₁_horiz</span><span class="out-v" id="o_IVR1h">—</span></div>
-      <div style="margin-top:8px;margin-bottom:4px;font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;">Vector proyectado t+3</div>
-      <div class="out-metric"><span class="out-key">IAEc_proj</span><span class="out-v neu" id="o_IAEc_proj">—</span></div>
-      <div class="out-metric"><span class="out-key">IAEe_proj</span><span class="out-v neu" id="o_IAEe_proj">—</span></div>
-      <div class="out-metric"><span class="out-key">IUE_proj</span><span class="out-v neu" id="o_IUE_proj">—</span></div>
-      <div class="out-metric"><span class="out-key">II1_proj</span><span class="out-v neu" id="o_II1_proj">—</span></div>
-      <div class="out-metric"><span class="out-key">II2b_proj</span><span class="out-v neu" id="o_II2b_proj">—</span></div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IAEe efectivo<span class="tip" data-tip="Índice de Alcance Estatal Económico. Combina gasto/PIB (30%), Fraser EFW invertido (35%), sector público empresarial (25%) y corrector CE (10%).">?</span></span>
+        <span class="field-val" id="v_IAEe">50</span>
+      </div>
+      <div class="field-desc">0 = economía libre · 100 = control económico máximo</div>
+      <div class="field-anchors">
+        <div class="anchor-item">0–15<span>Mínimo</span></div>
+        <div class="anchor-item">16–35<span>Mercado abierto</span></div>
+        <div class="anchor-item">36–55<span>Economía mixta</span></div>
+        <div class="anchor-item">56–75<span>Alto</span></div>
+        <div class="anchor-item">76–100<span>Máximo</span></div>
+      </div>
+      <input type="range" id="IAEe" min="0" max="100" value="50" oninput="sync('IAEe');compute()">
+      <div class="range-labels"><span>0</span><span>100</span></div>
     </div>
 
-    <!-- COL 3: IVR₅ e IVR₂₀ -->
-    <div class="out-col">
-      <div class="out-title">IVR₅ / IVR₂₀</div>
-      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:4px;">Horizonte 5–10 años</div>
-      <div class="out-metric"><span class="out-key">Vel₅_civil</span><span class="out-v" id="o_Vel5c">—</span></div>
-      <div class="out-metric"><span class="out-key">Vel₅_econ</span><span class="out-v" id="o_Vel5e">—</span></div>
-      <div class="out-metric"><span class="out-key">IVR₅_horiz</span><span class="out-v" id="o_IVR5h">—</span></div>
-      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin:8px 0 4px;">Horizonte 15–30 años</div>
-      <div class="out-metric"><span class="out-key">Vel₂₀_civil</span><span class="out-v" id="o_Vel20c">—</span></div>
-      <div class="out-metric"><span class="out-key">Vel₂₀_econ</span><span class="out-v" id="o_Vel20e">—</span></div>
-      <div class="out-metric"><span class="out-key">IVR₂₀_horiz</span><span class="out-v" id="o_IVR20h">—</span></div>
-      <div style="margin-top:8px" id="narrativeBox"></div>
-    </div>
+    <div id="asymWarn" class="asym-warn">⚠ Asimetría |IAEc−IAEe| > 30 detectada. Documentar antes de proceder (§2.2.4 pregunta 3).</div>
 
-    <!-- COL 4: Módulos IRR, IV, §5.5 -->
-    <div class="out-col">
-      <div class="out-title">Módulos IRR · IV · §5.5</div>
-      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:4px;">IRR — Riesgo de Ruptura</div>
-      <div class="flag-row"><span class="flag-dot" id="fd_golpe"></span><span class="flag-name">IRR_golpe</span><span class="flag-val" id="fv_golpe">—</span></div>
-      <div class="flag-row"><span class="flag-dot" id="fd_autogolpe"></span><span class="flag-name">IRR_autogolpe</span><span class="flag-val" id="fv_autogolpe">—</span></div>
-      <div class="flag-row"><span class="flag-dot" id="fd_colapso"></span><span class="flag-name">IRR_colapso</span><span class="flag-val" id="fv_colapso">—</span></div>
-
-      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin:8px 0 4px;">IV — Inflexión Vectorial</div>
-      <div class="flag-row"><span class="flag-dot" id="fd_iv"></span><span class="flag-name">IV activo</span><span class="flag-val" id="fv_iv">—</span></div>
-      <div class="flag-row"><span class="flag-dot off"></span><span class="flag-name">Rama</span><span class="flag-val" id="fv_ivRama">—</span></div>
-      <div class="flag-row"><span class="flag-dot off"></span><span class="flag-name">Vel inflexión</span><span class="flag-val" id="fv_ivVel">—</span></div>
-
-      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin:8px 0 4px;">§5.5 — Saturación sistémica</div>
-      <div class="flag-row"><span class="flag-dot" id="fd_sat"></span><span class="flag-name">Condiciones (0-3)</span><span class="flag-val" id="fv_sat">—</span></div>
-      <div class="flag-row"><span class="flag-dot" id="fd_satesc"></span><span class="flag-name">Escenario alternativo</span><span class="flag-val" id="fv_satesc">—</span></div>
-
-      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin:8px 0 4px;">§8.9 — Límite state-building</div>
-      <div class="flag-row"><span class="flag-dot" id="fd_sb"></span><span class="flag-name">§8.9 activo (IAE &lt; 12)</span><span class="flag-val" id="fv_sb">—</span></div>
-    </div>
-
-    <!-- COL 5: RSA y Flags -->
-    <div class="out-col">
-      <div class="out-title">RSA · Flags V1.1</div>
-      <div class="out-metric"><span class="out-key">RSA global</span><span id="o_rsa">—</span></div>
-      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin:8px 0 4px;">Activadores RSA automáticos</div>
-      <div class="flag-row"><span class="flag-dot" id="fd_rsa1"></span><span class="flag-name">IC1 &gt; 60</span><span class="flag-val" id="fv_rsa1">—</span></div>
-      <div class="flag-row"><span class="flag-dot" id="fd_rsa2"></span><span class="flag-name">IF2_fuente ≠ SOCIAL</span><span class="flag-val" id="fv_rsa2">—</span></div>
-      <div class="flag-row"><span class="flag-dot" id="fd_rsa3"></span><span class="flag-name">IF1 o IF2 &gt; 45</span><span class="flag-val" id="fv_rsa3">—</span></div>
-      <div class="flag-row"><span class="flag-dot" id="fd_rsa4"></span><span class="flag-name">restricción_externa</span><span class="flag-val" id="fv_rsa4">—</span></div>
-      <div class="flag-row"><span class="flag-dot" id="fd_rsa5"></span><span class="flag-name">IV rama B</span><span class="flag-val" id="fv_rsa5">—</span></div>
-
-      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin:8px 0 4px;">Flags V1.1</div>
-      <div class="flag-row"><span class="flag-dot" id="fd_spin"></span><span class="flag-name">spin_dictator_alert</span><span class="flag-val" id="fv_spin">—</span></div>
-      <div class="flag-row"><span class="flag-dot" id="fd_rentist"></span><span class="flag-name">Régimen rentista IR&gt;70</span><span class="flag-val" id="fv_rentist">—</span></div>
-
-      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin:8px 0 4px;">Protocolo §1.3</div>
-      <div class="flag-row"><span class="flag-dot" id="fd_repr"></span><span class="flag-name">IAEc_represivo</span><span class="flag-val" id="fv_repr">—</span></div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">Inflación anual (%)</span>
+        <span class="field-val" id="v_inflation">10</span>
+      </div>
+      <div class="field-desc">Si > 100% activa corrector hiperinflación en IAEe (§2.2.3)</div>
+      <input type="range" id="inflation" min="0" max="500" value="10" oninput="sync('inflation');compute()">
+      <div class="range-labels"><span>0%</span><span>500%</span></div>
     </div>
   </div>
-</main>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot"></span>§2.3 — IUE: Orientación del Régimen</div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IUE ajustado<span class="tip" data-tip="Incluye corrector de brecha retórica §2.3bis y reset §2.3ter si aplican. −100 = igualitario-universalista. 0 = neutro/tecnocrático. +100 = identitario-particularista.">?</span></span>
+        <span class="field-val" id="v_IUE">0</span>
+      </div>
+      <div class="field-anchors">
+        <div class="anchor-item">−100<span>Comunismo</span></div>
+        <div class="anchor-item">−50<span>Izquierda</span></div>
+        <div class="anchor-item">0<span>Neutro</span></div>
+        <div class="anchor-item">+50<span>Derecha</span></div>
+        <div class="anchor-item">+100<span>Fascismo</span></div>
+      </div>
+      <input type="range" id="IUE" min="-100" max="100" value="0" oninput="sync('IUE');compute()">
+      <div class="range-labels"><span>−100</span><span>+100</span></div>
+    </div>
+  </div>
+
+  <div class="panel-nav">
+    <button class="btn-primary" onclick="goStep(1)">Siguiente: Checks de conmensurabilidad →</button>
+  </div>
 </div>
 
+<!-- ═══════════════════ PANEL 1: CHECKS §2.2.4 ═══════════════════ -->
+<div class="panel" id="panel-1">
+  <div class="panel-header">
+    <div class="panel-title">Check de Conmensurabilidad</div>
+    <div class="panel-sub">§2.2.4 · Verificación obligatoria antes de calcular IAE</div>
+  </div>
+
+  <div class="check-proto" id="cp_comm">
+    <div class="check-proto-title">⚑ §2.2.4 · Verificación obligatoria</div>
+    <div class="check-proto-q">1. ¿IAEc refleja el alcance coercitivo civil real, no el nivel de libertad percibida?</div>
+    <div class="check-btn-row">
+      <button class="check-btn" id="cbtn_q1_si" onclick="setCheck('q1','si')">Sí, confirmado</button>
+      <button class="check-btn" id="cbtn_q1_no" onclick="setCheck('q1','no')">Revisar estimación</button>
+    </div>
+  </div>
+
+  <div class="check-proto">
+    <div class="check-proto-title">⚑ §2.2.4 · Verificación obligatoria</div>
+    <div class="check-proto-q">2. ¿IAEe refleja cuánto controla el Estado la actividad económica actualmente, no el nivel histórico de intervención?</div>
+    <div class="check-btn-row">
+      <button class="check-btn" id="cbtn_q2_si" onclick="setCheck('q2','si')">Sí, confirmado</button>
+      <button class="check-btn" id="cbtn_q2_no" onclick="setCheck('q2','no')">Revisar estimación</button>
+    </div>
+  </div>
+
+  <div class="check-proto" id="cp_asym">
+    <div class="check-proto-title">⚑ §2.2.4 · Asimetría</div>
+    <div class="check-proto-q">3. Si |IAEc − IAEe| > 30: ¿la asimetría es genuinamente explicable (R1/R2) o podría ser error de estimación?</div>
+    <div class="check-btn-row">
+      <button class="check-btn" id="cbtn_q3_si" onclick="setCheck('q3','si')">Genuina — documentada</button>
+      <button class="check-btn" id="cbtn_q3_no" onclick="setCheck('q3','no')">Posible error — revisaré</button>
+    </div>
+  </div>
+
+  <div class="check-proto">
+    <div class="check-proto-title">⚑ §2.2.4 · Coherencia</div>
+    <div class="check-proto-q">4. ¿La posición en el triángulo resultante es coherente con la descripción narrativa del caso?</div>
+    <div class="check-btn-row">
+      <button class="check-btn" id="cbtn_q4_si" onclick="setCheck('q4','si')">Sí, coherente</button>
+      <button class="check-btn" id="cbtn_q4_no" onclick="setCheck('q4','no')">No coincide — revisaré</button>
+    </div>
+  </div>
+
+  <div style="padding: 0 24px; margin-top: 8px;">
+    <div id="commStatus" class="check-status pending" style="font-size:11px;padding:5px 12px;">⚪ 0/4 preguntas confirmadas</div>
+  </div>
+
+  <div class="panel-nav">
+    <button class="btn-secondary" onclick="goStep(0)">← Volver</button>
+    <button class="btn-primary" onclick="goStep(2)">Siguiente: Fuerzas →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ PANEL 2: FUERZAS ═══════════════════ -->
+<div class="panel" id="panel-2">
+  <div class="panel-header">
+    <div class="panel-title">Índices de Fuerza</div>
+    <div class="panel-sub">§3 · Ventana t−5 a t=0 · Medir CAMBIO, no nivel absoluto</div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot g"></span>§3.1 — IF1: Expansión Estatal</div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IF1c — Expansión civil<span class="tip" data-tip="Momentum de cambio hacia mayor IAEc. Componentes: tasa cambio CPI (25%), ecosistema informacional (20%), continuidad bloque (15%), demanda legislativa represiva (25%), movilización pro-Estado (15%).">?</span></span>
+        <span class="field-val" id="v_IF1c">10</span>
+      </div>
+      <div class="field-desc">Presión marginal de expansión estatal civil en la ventana</div>
+      <div class="field-anchors">
+        <div class="anchor-item">0–5<span>Sin presión</span></div>
+        <div class="anchor-item">5–12<span>Señales tempranas</span></div>
+        <div class="anchor-item">12–20<span>Tendencia clara</span></div>
+        <div class="anchor-item">20–30<span>Fuerte</span></div>
+        <div class="anchor-item">30–45<span>Muy fuerte</span></div>
+      </div>
+      <input type="range" id="IF1c" min="0" max="100" value="10" oninput="sync('IF1c');compute();updateIfVel('IF1c')">
+      <div class="range-labels"><span>0</span><span>100 ★RSA</span></div>
+      <div class="if-velocity" id="ifv_IF1c">— Velocidad implícita: <span>—</span></div>
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IF1e — Expansión económica<span class="tip" data-tip="Momentum de cambio hacia mayor IAEe. Componentes: tasa cambio gasto/PIB (25%), tasa cambio empleo público (20%), déficit estructural (20%), continuidad bloque (10%), demanda legislativa expansiva (25%).">?</span></span>
+        <span class="field-val" id="v_IF1e">10</span>
+      </div>
+      <div class="field-desc">Presión marginal de expansión estatal económica en la ventana</div>
+      <input type="range" id="IF1e" min="0" max="100" value="10" oninput="sync('IF1e');compute();updateIfVel('IF1e')">
+      <div class="range-labels"><span>0</span><span>100 ★RSA</span></div>
+      <div class="if-velocity" id="ifv_IF1e">— Velocidad implícita: <span>—</span></div>
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot g"></span>§3.2 — IF2: Expansión Liberal</div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IF2_fuente<span class="tip" data-tip="SOCIAL: la presión viene de la sociedad. IC1 neutro. GUBERNAMENTAL: el propio gobierno impulsa la liberalización. IC1 amplifica solo por IC1_inst. EXTERNA: presión de Troika, FMI, BCE. IC1 sin efecto. Techo IC2_econ.">?</span></span>
+      </div>
+      <select id="IF2src" onchange="compute()">
+        <option value="SOCIAL">SOCIAL — presión desde la sociedad (default)</option>
+        <option value="GUBERNAMENTAL">GUBERNAMENTAL — el gobierno impulsa la liberalización</option>
+        <option value="EXTERNA">EXTERNA — Troika, FMI, BCE (IC1 neutro, techo IC2)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IF2c — Expansión liberal civil<span class="tip" data-tip="Presión hacia menor IAEc. Componentes: movilización contra expansión IAEc (35%), agenda legislativa pro-libertades (30%), peso electoral partidos pro-reducción (20%), presión supranacional (15%).">?</span></span>
+        <span class="field-val" id="v_IF2c">8</span>
+      </div>
+      <div class="field-desc">Momentum de presión hacia menor IAEc en la ventana</div>
+      <input type="range" id="IF2c" min="0" max="100" value="8" oninput="sync('IF2c');compute();updateIfVel('IF2c')">
+      <div class="range-labels"><span>0</span><span>100 ★RSA</span></div>
+      <div class="if-velocity" id="ifv_IF2c">— Velocidad implícita: <span>—</span></div>
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IF2e — Expansión liberal econ.<span class="tip" data-tip="Presión hacia menor IAEe. Componentes: movilización pro-liberalización (30%), presión mercados/multilaterales (30%), agenda electoral pro-contracción (25%), crisis fiscal activa (15%).">?</span></span>
+        <span class="field-val" id="v_IF2e">8</span>
+      </div>
+      <div class="field-desc">Momentum de presión hacia menor IAEe en la ventana</div>
+      <input type="range" id="IF2e" min="0" max="100" value="8" oninput="sync('IF2e');compute();updateIfVel('IF2e')">
+      <div class="range-labels"><span>0</span><span>100 ★RSA</span></div>
+      <div class="if-velocity" id="ifv_IF2e">— Velocidad implícita: <span>—</span></div>
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">factor_legislativo<span class="tip" data-tip="Solo aplica en democracias (IAEc < 55). Mayoría=1.00, minoría con acuerdos=0.85, minoría sin acuerdos=0.65.">?</span></span>
+      </div>
+      <select id="factLeg" onchange="compute()">
+        <option value="1.00">1.00 — Mayoría del ejecutivo (≥50% escaños)</option>
+        <option value="0.85">0.85 — Minoría con acuerdos formales</option>
+        <option value="0.65">0.65 — Minoría sin acuerdos (oposición ≥55%)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot p"></span>§3.5 — IF3: Deriva Cultural</div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IF3_base (generacional)</span>
+        <span class="field-val" id="v_IF3b">5</span>
+      </div>
+      <div class="field-desc">Cambio demográfico (30%), secularización (30%), valores WVS (40%)</div>
+      <input type="range" id="IF3b" min="0" max="100" value="5" oninput="sync('IF3b');compute()">
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IF3_shock (polarización)</span>
+        <span class="field-val" id="v_IF3s">10</span>
+      </div>
+      <div class="field-desc">Fragmentación coaliciones (35%), distancia ideológica (35%), movilización (30%)</div>
+      <input type="range" id="IF3s" min="0" max="100" value="10" oninput="sync('IF3s');compute()">
+    </div>
+
+    <div class="field">
+      <div class="field-row"><span class="field-name">Dirección IF3</span></div>
+      <select id="IF3dir" onchange="compute()">
+        <option value="-1">− Igualitario-universalista (polo izq.)</option>
+        <option value="1">+ Identitario-particularista (polo der.)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="panel-nav">
+    <button class="btn-secondary" onclick="goStep(1)">← Volver</button>
+    <button class="btn-primary" onclick="goStep(3)">Siguiente: Checks Anti-Nivel →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ PANEL 3: CHECKS ANTI-NIVEL ═══════════════════ -->
+<div class="panel" id="panel-3">
+  <div class="panel-header">
+    <div class="panel-title">Checks Anti-Nivel</div>
+    <div class="panel-sub">§3.1.1a · Verificar que cada IF mide CAMBIO, no nivel absoluto</div>
+  </div>
+
+  <div style="padding: 12px 24px 0; font-size: 11px; color: var(--text3); line-height: 1.5;">
+    Para cada fuerza, responder las 3 preguntas del check antes de continuar.
+  </div>
+
+  <div class="check-proto" id="cp_if1c">
+    <div class="check-proto-title">IF1c = <span id="an_if1c_val">—</span></div>
+    <div class="check-proto-q">1. ¿Este valor representa el CAMBIO en la ventana t−5→t=0, no el estado final?</div>
+    <div class="check-proto-q">2. ¿Qué evento específico en la ventana justifica este valor?</div>
+    <div class="check-proto-q">3. Velocidad implícita: <strong id="an_if1c_vel" style="color:var(--accent)">—</strong> ¿Está en rango −50 a +50 pts/año?</div>
+    <div class="check-btn-row">
+      <button class="check-btn" id="cbtn_an1_si" onclick="setCheck('an1','si')">Confirmado</button>
+      <button class="check-btn" id="cbtn_an1_no" onclick="setCheck('an1','no')">Revisar</button>
+    </div>
+  </div>
+
+  <div class="check-proto">
+    <div class="check-proto-title">IF1e = <span id="an_if1e_val">—</span></div>
+    <div class="check-proto-q">Verificar: ¿mide momentum de expansión económica en la ventana, no el nivel de gasto en t=0?</div>
+    <div class="check-proto-q">Velocidad implícita: <strong id="an_if1e_vel" style="color:var(--accent)">—</strong></div>
+    <div class="check-btn-row">
+      <button class="check-btn" id="cbtn_an2_si" onclick="setCheck('an2','si')">Confirmado</button>
+      <button class="check-btn" id="cbtn_an2_no" onclick="setCheck('an2','no')">Revisar</button>
+    </div>
+  </div>
+
+  <div class="check-proto">
+    <div class="check-proto-title">IF2c = <span id="an_if2c_val">—</span></div>
+    <div class="check-proto-q">¿Mide el momentum de presión hacia menor IAEc, no el nivel de represión existente?</div>
+    <div class="check-proto-q">Velocidad implícita: <strong id="an_if2c_vel" style="color:var(--accent)">—</strong></div>
+    <div class="check-btn-row">
+      <button class="check-btn" id="cbtn_an3_si" onclick="setCheck('an3','si')">Confirmado</button>
+      <button class="check-btn" id="cbtn_an3_no" onclick="setCheck('an3','no')">Revisar</button>
+    </div>
+  </div>
+
+  <div class="check-proto">
+    <div class="check-proto-title">IF2e = <span id="an_if2e_val">—</span></div>
+    <div class="check-proto-q">¿Mide presión de mercados/movilización hacia menor IAEe, no el nivel actual de liberalización?</div>
+    <div class="check-proto-q">Velocidad implícita: <strong id="an_if2e_vel" style="color:var(--accent)">—</strong></div>
+    <div class="check-btn-row">
+      <button class="check-btn" id="cbtn_an4_si" onclick="setCheck('an4','si')">Confirmado</button>
+      <button class="check-btn" id="cbtn_an4_no" onclick="setCheck('an4','no')">Revisar</button>
+    </div>
+  </div>
+
+  <div style="padding: 0 24px; margin-top: 8px;">
+    <div id="antNivelStatus" class="check-status pending" style="font-size:11px;padding:5px 12px;">⚪ 0/4 fuerzas verificadas</div>
+  </div>
+
+  <div class="panel-nav">
+    <button class="btn-secondary" onclick="goStep(2)">← Volver</button>
+    <button class="btn-primary" onclick="goStep(4)">Siguiente: Catalizadores →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ PANEL 4: CATALIZADORES ═══════════════════ -->
+<div class="panel" id="panel-4">
+  <div class="panel-header">
+    <div class="panel-title">Catalizadores</div>
+    <div class="panel-sub">§4.1–4.3 · Aceleran cambios sin dirección propia</div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot a"></span>§4.1 — IC1: Liderazgo Personalizado</div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IC1<span class="tip" data-tip="Duración en el poder (25%), control sobre instituciones/sucesión IC1_inst (35%), culto a la personalidad (40%). IC1 > 60 → RSA automático Medio/Amplio.">?</span></span>
+        <span class="field-val" id="v_IC1">30</span>
+      </div>
+      <div class="field-anchors">
+        <div class="anchor-item">0–20<span>Sin consolidar</span></div>
+        <div class="anchor-item">20–40<span>Moderado</span></div>
+        <div class="anchor-item">40–60<span>Significativo</span></div>
+        <div class="anchor-item">60–80<span>Alto ★RSA</span></div>
+        <div class="anchor-item">80–100<span>Dominante</span></div>
+      </div>
+      <input type="range" id="IC1" min="0" max="100" value="30" oninput="sync('IC1');compute()">
+      <div class="range-labels"><span>0</span><span>100</span></div>
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot a"></span>§4.2 — IC2: Crisis / Bonanza</div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IC2<span class="tip" data-tip="Crisis económica (35%), crisis de seguridad (35%), crisis de legitimidad política (30%). IC2 < 0 = bonanza. IC2 ≥ 55: desactiva AT.6 y puede suspender Módulo IV. IC2 ≥ 90: activa condición de saturación §5.5.">?</span></span>
+        <span class="field-val" id="v_IC2">15</span>
+      </div>
+      <div class="field-anchors">
+        <div class="anchor-item">−100<span>Bonanza extrema</span></div>
+        <div class="anchor-item">−30<span>Bonanza</span></div>
+        <div class="anchor-item">0<span>Neutro</span></div>
+        <div class="anchor-item">+40<span>Crisis</span></div>
+        <div class="anchor-item">+80<span>Crisis aguda</span></div>
+      </div>
+      <input type="range" id="IC2" min="-100" max="100" value="15" oninput="sync('IC2');compute()">
+      <div class="range-labels"><span>−100 bonanza</span><span>+100 crisis</span></div>
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot a"></span>§4.3 — IC3: Ventana de Reforma</div>
+    <label class="check-field">
+      <input type="checkbox" id="IC3" onchange="compute()">
+      <div>
+        <div class="check-label">IC3 activo (ventana de reforma)</div>
+        <div class="check-sub">Requiere: cambio de gobierno ≤2 años + consenso élites + mayoría legislativa. Efecto: IVR₁_econ × 1.50 años 1–2, × 1.20 año 3.</div>
+      </div>
+    </label>
+  </div>
+
+  <div class="panel-nav">
+    <button class="btn-secondary" onclick="goStep(3)">← Volver</button>
+    <button class="btn-primary" onclick="goStep(5)">Siguiente: Inhibidores →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ PANEL 5: INHIBIDORES ═══════════════════ -->
+<div class="panel" id="panel-5">
+  <div class="panel-header">
+    <div class="panel-title">Inhibidores</div>
+    <div class="panel-sub">§4.4–4.5 · Frenan la velocidad de cambio</div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot a"></span>§4.4 — II1: Legitimidad Institucional</div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">II1_proc<span class="tip" data-tip="Legitimidad procedimental: capacidad efectiva de las instituciones formales para bloquear al ejecutivo. Capacidad legislativa de veto (40%), independencia judicial (35%), autonomía institucional (25%).">?</span></span>
+        <span class="field-val" id="v_II1p">45</span>
+      </div>
+      <div class="field-desc">Capacidad institucional efectiva de bloqueo al ejecutivo</div>
+      <div class="field-anchors">
+        <div class="anchor-item">0–20<span>Sin bloqueo</span></div>
+        <div class="anchor-item">21–40<span>Parcial</span></div>
+        <div class="anchor-item">41–60<span>Efectivo</span></div>
+        <div class="anchor-item">61–80<span>Múltiple</span></div>
+        <div class="anchor-item">81–100<span>Parálisis</span></div>
+      </div>
+      <input type="range" id="II1p" min="0" max="100" value="45" oninput="sync('II1p');compute()">
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">II1_soc<span class="tip" data-tip="Legitimidad social: confianza ciudadana en instituciones y compromiso democrático. Confianza (35%), historial de alternancias (25%), cultura de defensa democrática (25%), memoria institucional (15%).">?</span></span>
+        <span class="field-val" id="v_II1s">50</span>
+      </div>
+      <div class="field-desc">Confianza ciudadana y profundidad democrática de la cultura política</div>
+      <div class="field-anchors">
+        <div class="anchor-item">0–20<span>Desconfianza crónica</span></div>
+        <div class="anchor-item">21–40<span>Baja</span></div>
+        <div class="anchor-item">41–60<span>Moderada</span></div>
+        <div class="anchor-item">61–80<span>Alta</span></div>
+        <div class="anchor-item">81–100<span>Profunda</span></div>
+      </div>
+      <input type="range" id="II1s" min="0" max="100" value="50" oninput="sync('II1s');compute()">
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot a"></span>§4.5.2 — II2b: Resistencia Sociológica</div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">Dim_A — Autonomía económica (×0.40)<span class="tip" data-tip="Pluralismo de élites económicas (33%), tamaño y autonomía del sector privado (33%), cultura empresarial autónoma (34%). Pesos provisionales.">?</span></span>
+        <span class="field-val" id="v_II2A">50</span>
+      </div>
+      <div class="field-desc">Sector privado con recursos y voluntad de actuar independientemente</div>
+      <input type="range" id="II2A" min="0" max="100" value="50" oninput="sync('II2A');compute()">
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">Dim_B — Autonomía informacional/civil (×0.35)<span class="tip" data-tip="Pluralismo mediático real (33%), sociedad civil activa (33%), ecosistema informacional independiente (34%).">?</span></span>
+        <span class="field-val" id="v_II2B">50</span>
+      </div>
+      <div class="field-desc">Actores capaces de articular y difundir resistencia frente al Estado</div>
+      <input type="range" id="II2B" min="0" max="100" value="50" oninput="sync('II2B');compute()">
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">Dim_C — Autonomía territorial/institucional (×0.25)<span class="tip" data-tip="Autonomía gobiernos subnacionales (33%), resistencia pasiva del gasto público (33%), cultura de autonomía comunitaria II2b_cultural (34%).">?</span></span>
+        <span class="field-val" id="v_II2C">50</span>
+      </div>
+      <div class="field-desc">Descentralización efectiva y cultura de autonomía local</div>
+      <input type="range" id="II2C" min="0" max="100" value="50" oninput="sync('II2C');compute()">
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">II2b_cultural (subcomp. DimC)<span class="tip" data-tip="Cultura de autonomía e instituciones comunitarias autónomas. Este subcomponente alimenta el Factor_amortiguación_cultural de IF3 (§3.5). Factor = 1 − (II2b_cultural/100).">?</span></span>
+        <span class="field-val" id="v_II2cult">50</span>
+      </div>
+      <div class="field-desc">Alimenta Factor_amortiguación_cultural de IF3</div>
+      <input type="range" id="II2cult" min="0" max="100" value="50" oninput="sync('II2cult');compute()">
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot a"></span>§4.5.1 / §4.5.3 — II2a e II2c</div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">II2a — Fragmentación constitucional (×0.30)</span>
+        <span class="field-val" id="v_II2a">50</span>
+      </div>
+      <div class="field-desc">Federalismo efectivo (35%), separación de poderes real (40%), independencia judicial (25%)</div>
+      <input type="range" id="II2a" min="0" max="100" value="50" oninput="sync('II2a');compute()">
+    </div>
+
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">II2c — Fragmentación supranacional (×0.20)</span>
+        <span class="field-val" id="v_II2c">20</span>
+      </div>
+      <div class="field-desc">No erosionable por actores internos. UE, OTAN, MERCOSUR, etc.</div>
+      <input type="range" id="II2c" min="0" max="100" value="20" oninput="sync('II2c');compute()">
+    </div>
+  </div>
+
+  <div class="panel-nav">
+    <button class="btn-secondary" onclick="goStep(4)">← Volver</button>
+    <button class="btn-primary" onclick="goStep(6)">Siguiente: Flags & Módulos →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ PANEL 6: FLAGS & MÓDULOS ═══════════════════ -->
+<div class="panel" id="panel-6">
+  <div class="panel-header">
+    <div class="panel-title">Flags y Módulos especiales</div>
+    <div class="panel-sub">§5.6 IRR · §5.7 IV · §8.4 Spin Dictator · §8.9 State-building</div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot r"></span>Flags de activación</div>
+    <label class="check-field">
+      <input type="checkbox" id="flagRepresivo" onchange="compute()">
+      <div>
+        <div class="check-label">IAEc_represivo (§1.3 Protocolo)</div>
+        <div class="check-sub">Activa protocolo de violencia extrema. Requiere documentación de crímenes de lesa humanidad.</div>
+      </div>
+    </label>
+    <label class="check-field">
+      <input type="checkbox" id="flagExternal" onchange="compute()">
+      <div>
+        <div class="check-label">restricción_externa = TRUE (§3.2 EXTERNA)</div>
+        <div class="check-sub">Troika, FMI, BCE. Activa IC2_econ_efectivo = IC2 × 0.60. RSA Amplio automático en IF2e.</div>
+      </div>
+    </label>
+    <label class="check-field">
+      <input type="checkbox" id="flagPolarAf" onchange="compute()">
+      <div>
+        <div class="check-label">polarización_afectiva dominante (§3.5)</div>
+        <div class="check-sub">IF3_shock > 50. Reduce peso de IF3_shock en IVR₅ de 0.30 a 0.20.</div>
+      </div>
+    </label>
+    <label class="check-field">
+      <input type="checkbox" id="flagAntiSist" onchange="compute()">
+      <div>
+        <div class="check-label">IF1_antisistema supera umbral 15%</div>
+        <div class="check-sub">Activa erosión de II1 y II2b. Modifica Factor_II1 en IVR₁. También activa excepción a la guarda IC2 en Módulo IV (§5.7).</div>
+      </div>
+    </label>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot r"></span>§5.6 IRR — Inputs adicionales</div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">FF.AA. (§2.2.1b autonomía política)</span>
+        <span class="field-val" id="v_FFAA">25</span>
+      </div>
+      <div class="field-desc">Autonomía política real de las fuerzas armadas respecto al poder civil</div>
+      <div class="field-anchors">
+        <div class="anchor-item">0–20<span>Subordinadas</span></div>
+        <div class="anchor-item">21–40<span>Influencia moderada</span></div>
+        <div class="anchor-item">41–60<span>Peso político</span></div>
+        <div class="anchor-item">61–80<span>Actor autónomo</span></div>
+        <div class="anchor-item">81–100<span>Poder real</span></div>
+      </div>
+      <input type="range" id="FFAA" min="0" max="100" value="25" oninput="sync('FFAA');compute()">
+    </div>
+    <label class="check-field">
+      <input type="checkbox" id="flagBloqueoLeg" onchange="compute()">
+      <div>
+        <div class="check-label">bloqueo_legislativo activo</div>
+        <div class="check-sub">Ejecutivo con &lt;40% escaños Y ≥2 proyectos centrales bloqueados en últimos 12 meses.</div>
+      </div>
+    </label>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot a"></span>§5.7 IV — ΔIF2c en últimos 2 años</div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">ΔIF2c (t−2, t=0)<span class="tip" data-tip="Cambio en IF2c en los últimos 2 años. Rama A requiere ΔIF2c ≥ +15 con IC1 ≤ 60. Rama B requiere ΔIF2c ≥ +20 con IC1 entre 60 y 80.">?</span></span>
+        <span class="field-val" id="v_deltaIF2c">0</span>
+      </div>
+      <div class="field-desc">Variación de la presión liberal civil en los últimos 2 años (no nivel absoluto)</div>
+      <input type="range" id="deltaIF2c" min="-30" max="50" value="0" oninput="sync('deltaIF2c');compute()">
+      <div class="range-labels"><span>−30</span><span>+50</span></div>
+    </div>
+  </div>
+
+  <div class="panel-nav">
+    <button class="btn-secondary" onclick="goStep(5)">← Volver</button>
+    <button class="btn-calc" onclick="goStep(0); switchOutTab(0)">↻ Ver resultados en triángulo</button>
+  </div>
+</div>
+
+</aside>
+
+<!-- ── MAIN: TRIÁNGULO + OUTPUTS ───────────────────────────────── -->
+<div class="main-area">
+  <div class="triangle-wrap">
+    <canvas id="tri"></canvas>
+  </div>
+
+  <!-- Output tabs -->
+  <div class="out-tabbar">
+    <button class="out-tab active" onclick="switchOutTab(0)">Posición</button>
+    <button class="out-tab" onclick="switchOutTab(1)">IVR₁</button>
+    <button class="out-tab" onclick="switchOutTab(2)">IVR₅ / IVR₂₀</button>
+    <button class="out-tab" onclick="switchOutTab(3)">Módulos IRR · IV</button>
+    <button class="out-tab" onclick="switchOutTab(4)">RSA · Flags</button>
+    <button class="out-tab" onclick="switchOutTab(5)">Ficha §6.1</button>
+  </div>
+
+  <!-- TAB 0: Posición -->
+  <div class="out-content active" id="tab-0">
+    <div class="out-grid">
+      <div class="out-block">
+        <div class="out-block-title">IAE — Alcance estatal</div>
+        <div class="out-metric"><span class="out-k">IAE compuesto</span><span class="out-v info" id="o_IAE">—</span></div>
+        <div class="out-metric"><span class="out-k">IAEc efectivo</span><span class="out-v neu" id="o_IAEc">—</span></div>
+        <div class="out-metric"><span class="out-k">IAEe efectivo</span><span class="out-v neu" id="o_IAEe">—</span></div>
+        <div class="out-metric"><span class="out-k">|IAEc−IAEe|</span><span class="out-v neu" id="o_asym">—</span></div>
+        <div class="out-metric"><span class="out-k">IAE_político activo</span><span class="out-v neu" id="o_IAEpol">—</span></div>
+      </div>
+      <div class="out-block">
+        <div class="out-block-title">IUE — Orientación</div>
+        <div class="out-metric"><span class="out-k">IUE ajustado</span><span class="out-v neu" id="o_IUE">—</span></div>
+        <div class="out-metric"><span class="out-k">IUEe (coord. horiz.)</span><span class="out-v neu" id="o_IUEe">—</span></div>
+        <div class="out-metric"><span class="out-k">Clasificación</span><span class="out-v info" id="o_class">—</span></div>
+      </div>
+      <div class="out-block">
+        <div class="out-block-title">Inhibidores t=0</div>
+        <div class="out-metric"><span class="out-k">II1_proc</span><span class="out-v neu" id="o_II1p">—</span></div>
+        <div class="out-metric"><span class="out-k">II1_soc</span><span class="out-v neu" id="o_II1s">—</span></div>
+        <div class="out-metric"><span class="out-k">II1 compuesto</span><span class="out-v info" id="o_II1">—</span></div>
+        <div class="out-metric"><span class="out-k">II2b (3 dims)</span><span class="out-v info" id="o_II2b">—</span></div>
+        <div class="out-metric"><span class="out-k">II2 total</span><span class="out-v info" id="o_II2">—</span></div>
+        <div class="out-metric"><span class="out-k">IC1_inst</span><span class="out-v neu" id="o_IC1inst">—</span></div>
+        <div class="out-metric"><span class="out-k">Fact.amort.cult.</span><span class="out-v neu" id="o_factCult">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1: IVR₁ -->
+  <div class="out-content" id="tab-1">
+    <div class="out-grid" style="margin-bottom:12px;">
+      <div class="out-block">
+        <div class="out-block-title">IVR₁ civil</div>
+        <div class="out-metric"><span class="out-k">IVR₁_civil</span><span class="out-v" id="o_IVR1c">—</span></div>
+        <div class="out-metric"><span class="out-k">Factor_II1</span><span class="out-v neu" id="o_fII1">—</span></div>
+        <div class="out-metric"><span class="out-k">Factor_II2_civil</span><span class="out-v neu" id="o_fII2c">—</span></div>
+        <div class="out-metric"><span class="out-k">Vel₁_civil</span><span class="out-v" id="o_Vel1c">—</span></div>
+      </div>
+      <div class="out-block">
+        <div class="out-block-title">IVR₁ económico</div>
+        <div class="out-metric"><span class="out-k">IVR₁_econ</span><span class="out-v" id="o_IVR1e">—</span></div>
+        <div class="out-metric"><span class="out-k">IC2_econ_ef</span><span class="out-v neu" id="o_IC2econEf">—</span></div>
+        <div class="out-metric"><span class="out-k">Factor_II2_econ</span><span class="out-v neu" id="o_fII2e">—</span></div>
+        <div class="out-metric"><span class="out-k">Vel₁_econ</span><span class="out-v" id="o_Vel1e">—</span></div>
+      </div>
+      <div class="out-block">
+        <div class="out-block-title">IVR₁ horizontal</div>
+        <div class="out-metric"><span class="out-k">IF3_int₁</span><span class="out-v neu" id="o_IF3i1">—</span></div>
+        <div class="out-metric"><span class="out-k">IVR₁_horiz</span><span class="out-v" id="o_IVR1h">—</span></div>
+      </div>
+    </div>
+    <div class="out-block" style="margin-bottom:10px;">
+      <div class="out-block-title">Velocidades — visualización</div>
+      <div class="vel-row">
+        <span class="vel-label">Vel₁ civil</span>
+        <div class="vel-bar-wrap"><div class="vel-center"></div><div class="vel-bar" id="vbar_c1"></div></div>
+        <span class="vel-num" id="vnum_c1">—</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-label">Vel₁ econ</span>
+        <div class="vel-bar-wrap"><div class="vel-center"></div><div class="vel-bar" id="vbar_e1"></div></div>
+        <span class="vel-num" id="vnum_e1">—</span>
+      </div>
+    </div>
+    <div class="out-block">
+      <div class="out-block-title">Vector proyectado t+3</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div class="out-metric"><span class="out-k">IAEc_proj</span><span class="out-v neu" id="o_IAEc_proj">—</span></div>
+        <div class="out-metric"><span class="out-k">IAEe_proj</span><span class="out-v neu" id="o_IAEe_proj">—</span></div>
+        <div class="out-metric"><span class="out-k">IUE_proj</span><span class="out-v neu" id="o_IUE_proj">—</span></div>
+        <div class="out-metric"><span class="out-k">II1_proj</span><span class="out-v neu" id="o_II1_proj">—</span></div>
+        <div class="out-metric"><span class="out-k">II2b_proj</span><span class="out-v neu" id="o_II2b_proj">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: IVR₅ / IVR₂₀ -->
+  <div class="out-content" id="tab-2">
+    <div class="out-grid" style="margin-bottom:12px;">
+      <div class="out-block">
+        <div class="out-block-title">IVR₅ — horizonte 5–10 años</div>
+        <div class="out-metric"><span class="out-k">Vel₅_civil</span><span class="out-v" id="o_Vel5c">—</span></div>
+        <div class="out-metric"><span class="out-k">Vel₅_econ</span><span class="out-v" id="o_Vel5e">—</span></div>
+        <div class="out-metric"><span class="out-k">IVR₅_horiz</span><span class="out-v" id="o_IVR5h">—</span></div>
+      </div>
+      <div class="out-block">
+        <div class="out-block-title">IVR₂₀ — horizonte 15–30 años</div>
+        <div class="out-metric"><span class="out-k">Vel₂₀_civil</span><span class="out-v" id="o_Vel20c">—</span></div>
+        <div class="out-metric"><span class="out-k">Vel₂₀_econ</span><span class="out-v" id="o_Vel20e">—</span></div>
+        <div class="out-metric"><span class="out-k">IVR₂₀_horiz</span><span class="out-v" id="o_IVR20h">—</span></div>
+      </div>
+      <div class="out-block">
+        <div class="out-block-title">Consistencia de signos</div>
+        <div class="out-metric"><span class="out-k">Civil IVR₁ vs IVR₅</span><span class="out-v" id="o_flipCivil">—</span></div>
+        <div class="out-metric"><span class="out-k">Econ IVR₁ vs IVR₅</span><span class="out-v" id="o_flipEcon">—</span></div>
+      </div>
+    </div>
+    <div class="out-block">
+      <div class="out-block-title">Velocidades comparadas</div>
+      <div class="vel-row">
+        <span class="vel-label">Vel₁ civil</span>
+        <div class="vel-bar-wrap"><div class="vel-center"></div><div class="vel-bar" id="vbar_c1b"></div></div>
+        <span class="vel-num" id="vnum_c1b">—</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-label">Vel₅ civil</span>
+        <div class="vel-bar-wrap"><div class="vel-center"></div><div class="vel-bar" id="vbar_c5"></div></div>
+        <span class="vel-num" id="vnum_c5">—</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-label">Vel₂₀ civil</span>
+        <div class="vel-bar-wrap"><div class="vel-center"></div><div class="vel-bar" id="vbar_c20"></div></div>
+        <span class="vel-num" id="vnum_c20">—</span>
+      </div>
+    </div>
+    <div id="narrativeBox"></div>
+  </div>
+
+  <!-- TAB 3: Módulos -->
+  <div class="out-content" id="tab-3">
+    <div class="flag-grid" style="margin-bottom:12px;">
+      <div class="flag-item"><span class="flag-dot" id="fd_golpe"></span><span class="flag-name">IRR_golpe</span><span class="flag-val" id="fv_golpe">—</span></div>
+      <div class="flag-item"><span class="flag-dot" id="fd_autogolpe"></span><span class="flag-name">IRR_autogolpe</span><span class="flag-val" id="fv_autogolpe">—</span></div>
+      <div class="flag-item"><span class="flag-dot" id="fd_colapso"></span><span class="flag-name">IRR_colapso</span><span class="flag-val" id="fv_colapso">—</span></div>
+      <div class="flag-item"><span class="flag-dot" id="fd_iv"></span><span class="flag-name">IV activo</span><span class="flag-val" id="fv_iv">—</span></div>
+      <div class="flag-item"><span class="flag-dot off"></span><span class="flag-name">Rama IV</span><span class="flag-val" id="fv_ivRama">—</span></div>
+      <div class="flag-item"><span class="flag-dot off"></span><span class="flag-name">Vel inflexión</span><span class="flag-val" id="fv_ivVel">—</span></div>
+    </div>
+    <div class="out-grid cols2">
+      <div class="out-block">
+        <div class="out-block-title">§5.5 — Saturación sistémica</div>
+        <div class="out-metric"><span class="out-k">Condiciones (0–3)</span><span class="out-v" id="fv_sat">—</span></div>
+        <div class="out-metric"><span class="out-k">IC2 > 75</span><span class="out-v" id="sat_ic2">—</span></div>
+        <div class="out-metric"><span class="out-k">II1 < 20</span><span class="out-v" id="sat_ii1">—</span></div>
+        <div class="out-metric"><span class="out-k">II2 < 30</span><span class="out-v" id="sat_ii2">—</span></div>
+        <div class="out-metric"><span class="out-k">Escenario alternativo</span><span class="out-v" id="fv_satesc">—</span></div>
+      </div>
+      <div class="out-block">
+        <div class="out-block-title">§8.9 / §8.4 / Erosión</div>
+        <div class="out-metric"><span class="out-k">State-building (IAE<12)</span><span class="out-v" id="fv_sb">—</span></div>
+        <div class="out-metric"><span class="out-k">spin_dictator_alert</span><span class="out-v" id="fv_spin">—</span></div>
+        <div class="out-metric"><span class="out-k">Régimen rentista</span><span class="out-v" id="fv_rentist">—</span></div>
+        <div class="out-metric"><span class="out-k">Erosión_II1/año</span><span class="out-v" id="o_erosII1">—</span></div>
+        <div class="out-metric"><span class="out-k">Erosión_II2b/año</span><span class="out-v" id="o_erosII2b">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: RSA & Flags -->
+  <div class="out-content" id="tab-4">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <span style="font-family:var(--mono);font-size:11px;color:var(--text2);">RSA global:</span>
+      <span id="o_rsa">—</span>
+    </div>
+    <div class="flag-grid" style="margin-bottom:12px;">
+      <div class="flag-item"><span class="flag-dot" id="fd_rsa1"></span><span class="flag-name">IC1 > 60</span><span class="flag-val" id="fv_rsa1">—</span></div>
+      <div class="flag-item"><span class="flag-dot" id="fd_rsa2"></span><span class="flag-name">IF2_fuente ≠ SOCIAL</span><span class="flag-val" id="fv_rsa2">—</span></div>
+      <div class="flag-item"><span class="flag-dot" id="fd_rsa3"></span><span class="flag-name">IF > 45 en algún eje</span><span class="flag-val" id="fv_rsa3">—</span></div>
+      <div class="flag-item"><span class="flag-dot" id="fd_rsa4"></span><span class="flag-name">restricción_externa</span><span class="flag-val" id="fv_rsa4">—</span></div>
+      <div class="flag-item"><span class="flag-dot" id="fd_rsa5"></span><span class="flag-name">IV rama B activa</span><span class="flag-val" id="fv_rsa5">—</span></div>
+    </div>
+    <div class="out-grid cols2">
+      <div class="out-block">
+        <div class="out-block-title">Flags V1.1</div>
+        <div class="flag-item" style="margin-bottom:6px;"><span class="flag-dot" id="fd_repr"></span><span class="flag-name">IAEc_represivo</span><span class="flag-val" id="fv_repr">—</span></div>
+        <div class="flag-item" style="margin-bottom:6px;"><span class="flag-dot" id="fd_spin2"></span><span class="flag-name">spin_dictator_alert</span><span class="flag-val" id="fv_spin2">—</span></div>
+        <div class="flag-item"><span class="flag-dot" id="fd_rent2"></span><span class="flag-name">Régimen rentista IR>70</span><span class="flag-val" id="fv_rent2">—</span></div>
+      </div>
+      <div class="out-block">
+        <div class="out-block-title">Checks completados</div>
+        <div class="out-metric"><span class="out-k">Conmensurabilidad §2.2.4</span><span class="out-v" id="o_chk_comm">—</span></div>
+        <div class="out-metric"><span class="out-k">Anti-Nivel §3.1.1a</span><span class="out-v" id="o_chk_an">—</span></div>
+        <div class="out-metric"><span class="out-k">IF2_fuente</span><span class="out-v info" id="o_if2src">—</span></div>
+        <div class="out-metric"><span class="out-k">IC1_inst</span><span class="out-v neu" id="o_IC1inst2">—</span></div>
+        <div class="out-metric"><span class="out-k">restricción_externa</span><span class="out-v" id="o_extFlag">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: Ficha §6.1 -->
+  <div class="out-content" id="tab-5">
+    <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:10px;line-height:1.8;" id="ficha61">
+      — Calculá primero para generar la ficha —
+    </div>
+  </div>
+
+</div><!-- .main-area -->
+</div><!-- .app -->
+
 <script>
-// ── HELPERS ──────────────────────────────────────────────────────────────────
+// ── HELPERS ────────────────────────────────────────────────────────────────
 const g = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const r1 = v => Math.round(v * 10) / 10;
 const r0 = v => Math.round(v);
-const sign = v => v > 0 ? '+' : '';
+const sign = v => v >= 0 ? '+' : '';
+const fmt1 = v => sign(v) + r1(v);
+const fmtVel = v => sign(v) + r1(v) + ' pts/año';
 
 function sync(id) {
-  const el = g(id);
-  const disp = g('v_' + id);
-  if (disp) disp.textContent = el.value;
+  const el = g(id), disp = g('v_'+id);
+  if (el && disp) disp.textContent = el.value;
 }
 
 function velColor(v) {
@@ -674,152 +1595,233 @@ function velColor(v) {
 }
 
 function setMetric(id, val, fmt, cls) {
-  const el = g(id);
-  if (!el) return;
+  const el = g(id); if (!el) return;
   el.textContent = fmt ? fmt(val) : val;
   if (cls) el.className = 'out-v ' + cls;
   else el.className = 'out-v ' + velColor(typeof val === 'number' ? val : 0);
 }
 
 function setFlag(dotId, valId, active, label, cls) {
-  const d = g(dotId), v = g(valId);
-  if (!d || !v) return;
+  const d = g(dotId), v = g(valId); if (!d || !v) return;
   d.className = 'flag-dot ' + (active ? (cls || 'on') : 'off');
   v.textContent = label;
   v.className = 'flag-val ' + (active ? (cls || 'on') : 'off');
 }
 
-// ── MAIN COMPUTE ─────────────────────────────────────────────────────────────
+function setVelBar(barId, numId, val, max) {
+  const bar = g(barId), num = g(numId); if (!bar || !num) return;
+  const pct = clamp(Math.abs(val) / max * 50, 0, 50);
+  if (val >= 0) {
+    bar.style.left = '50%';
+    bar.style.width = pct + '%';
+    bar.style.background = '#e05c5c';
+  } else {
+    bar.style.left = (50 - pct) + '%';
+    bar.style.width = pct + '%';
+    bar.style.background = '#3ec78a';
+  }
+  num.textContent = fmtVel(val);
+  num.className = 'vel-num ' + velColor(val);
+}
+
+// ── STEP NAVIGATION ────────────────────────────────────────────────────────
+let currentStep = 0;
+function goStep(n) {
+  currentStep = n;
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === n));
+  document.querySelectorAll('.step-btn').forEach((b, i) => {
+    b.classList.remove('active','done');
+    if (i === n) b.classList.add('active');
+    else if (i < n) b.classList.add('done');
+  });
+  updateAntiNivelDisplay();
+}
+
+// ── OUTPUT TABS ────────────────────────────────────────────────────────────
+function switchOutTab(n) {
+  document.querySelectorAll('.out-tab').forEach((t, i) => t.classList.toggle('active', i === n));
+  document.querySelectorAll('.out-content').forEach((c, i) => c.classList.toggle('active', i === n));
+}
+
+// ── CHECKS STATE ──────────────────────────────────────────────────────────
+const checks = {};
+function setCheck(key, val) {
+  checks[key] = val;
+  const si = g('cbtn_' + key + '_si'), no = g('cbtn_' + key + '_no');
+  if (si) { si.className = 'check-btn' + (val==='si' ? ' selected-yes' : ''); }
+  if (no) { no.className = 'check-btn' + (val==='no' ? ' selected-no' : ''); }
+  updateCheckStatus();
+  compute();
+}
+
+function updateCheckStatus() {
+  const commKeys = ['q1','q2','q3','q4'];
+  const anKeys   = ['an1','an2','an3','an4'];
+  const commDone = commKeys.filter(k => checks[k] === 'si').length;
+  const anDone   = anKeys.filter(k => checks[k] === 'si').length;
+
+  const commEl = g('commStatus');
+  if (commEl) {
+    commEl.textContent = `${commDone === 4 ? '✓' : '⚪'} ${commDone}/4 preguntas confirmadas`;
+    commEl.className = 'check-status ' + (commDone === 4 ? 'done' : 'pending');
+  }
+  const anEl = g('antNivelStatus');
+  if (anEl) {
+    anEl.textContent = `${anDone === 4 ? '✓' : '⚪'} ${anDone}/4 fuerzas verificadas`;
+    anEl.className = 'check-status ' + (anDone === 4 ? 'done' : 'pending');
+  }
+
+  const allDone = commDone === 4 && anDone === 4;
+  const topEl = g('checkStatus');
+  if (topEl) {
+    topEl.textContent = allDone ? '✓ Checks completos' : `⚪ Checks: ${commDone + anDone}/8`;
+    topEl.className = 'check-status ' + (allDone ? 'done' : 'pending');
+  }
+
+  const chkCommEl = g('o_chk_comm');
+  if (chkCommEl) { chkCommEl.textContent = commDone + '/4'; chkCommEl.className = 'out-v ' + (commDone===4?'ok':'warn'); }
+  const chkAnEl = g('o_chk_an');
+  if (chkAnEl) { chkAnEl.textContent = anDone + '/4'; chkAnEl.className = 'out-v ' + (anDone===4?'ok':'warn'); }
+}
+
+// Update anti-nivel display with current IF values
+function updateAntiNivelDisplay() {
+  const IF1c = +g('IF1c').value;
+  const IF1e = +g('IF1e').value;
+  const IF2c = +g('IF2c').value;
+  const IF2e = +g('IF2e').value;
+
+  const getVelImpl = (ifVal) => r1(ifVal * 0.3);
+
+  const setAN = (suffix, val, vel) => {
+    const vEl = g('an_'+suffix+'_val'), vVel = g('an_'+suffix+'_vel');
+    if (vEl) vEl.textContent = val;
+    if (vVel) {
+      const v = getVelImpl(val);
+      vVel.textContent = v + ' pts/año';
+      vVel.style.color = Math.abs(v) > 50 ? 'var(--red)' : Math.abs(v) > 30 ? 'var(--amber)' : 'var(--green)';
+    }
+  };
+  setAN('if1c', IF1c); setAN('if1e', IF1e); setAN('if2c', IF2c); setAN('if2e', IF2e);
+}
+
+function updateIfVel(id) {
+  const val = +g(id).value;
+  const vel = r1(val * 0.3);
+  const el = g('ifv_' + id);
+  if (!el) return;
+  const cls = Math.abs(vel) > 50 ? 'vel-bad' : Math.abs(vel) > 30 ? 'vel-warn' : 'vel-ok';
+  el.innerHTML = `— Velocidad implícita: <span class="${cls}">${vel} pts/año${Math.abs(vel) > 50 ? ' — RSA AMPLIO' : ''}</span>`;
+}
+
+// ── MAIN COMPUTE ──────────────────────────────────────────────────────────
+let lastData = {};
+
 function compute() {
-  // Read inputs
-  const IAEc_raw = +g('IAEc').value;
-  const IAEe_raw = +g('IAEe').value;
-  const IUE_raw  = +g('IUE').value;
-  const inflation = +g('inflation').value;
-  const IF1c_raw = +g('IF1c').value;
-  const IF1e_raw = +g('IF1e').value;
-  const IF2c_raw = +g('IF2c').value;
-  const IF2e_raw = +g('IF2e').value;
-  const IF3b     = +g('IF3b').value;
-  const IF3s     = +g('IF3s').value;
-  const IF3dir   = +g('IF3dir').value;
-  const IF2src   = g('IF2src').value;
-  const factLeg  = +g('factLeg').value;
-  const IC1      = +g('IC1').value;
-  const IC2_raw  = +g('IC2').value;
-  const IC3      = g('IC3').checked;
-  const II1p     = +g('II1p').value;
-  const II1s     = +g('II1s').value;
-  const II2A     = +g('II2A').value;
-  const II2B     = +g('II2B').value;
-  const II2C     = +g('II2C').value;
-  const II2cult  = +g('II2cult').value;
-  const II2a     = +g('II2a').value;
-  const II2c     = +g('II2c').value;
-  const FFAA     = +g('FFAA').value;
-  const represivo    = g('flagRepresivo').checked;
-  const external     = g('flagExternal').checked;
-  const polarAf      = g('flagPolarAf').checked;
-  const antiSist     = g('flagAntiSist').checked;
-  const bloqueoLeg   = g('flagBloqueoLeg').checked;
+  // Inputs
+  const IAEc_raw   = +g('IAEc').value;
+  const IAEe_raw   = +g('IAEe').value;
+  const IUE_raw    = +g('IUE').value;
+  const inflation  = +g('inflation').value;
+  const IF1c_raw   = +g('IF1c').value;
+  const IF1e_raw   = +g('IF1e').value;
+  const IF2c_raw   = +g('IF2c').value;
+  const IF2e_raw   = +g('IF2e').value;
+  const IF3b       = +g('IF3b').value;
+  const IF3s       = +g('IF3s').value;
+  const IF3dir     = +g('IF3dir').value;
+  const IF2src     = g('IF2src').value;
+  const factLeg    = +g('factLeg').value;
+  const IC1        = +g('IC1').value;
+  const IC2_raw    = +g('IC2').value;
+  const IC3        = g('IC3').checked;
+  const II1p       = +g('II1p').value;
+  const II1s       = +g('II1s').value;
+  const II2A       = +g('II2A').value;
+  const II2B       = +g('II2B').value;
+  const II2C       = +g('II2C').value;
+  const II2cult    = +g('II2cult').value;
+  const II2a       = +g('II2a').value;
+  const II2c       = +g('II2c').value;
+  const FFAA       = +g('FFAA').value;
+  const represivo  = g('flagRepresivo').checked;
+  const external   = g('flagExternal').checked;
+  const polarAf    = g('flagPolarAf').checked;
+  const antiSist   = g('flagAntiSist').checked;
+  const bloqueoLeg = g('flagBloqueoLeg').checked;
+  const deltaIF2c  = +g('deltaIF2c').value;
 
-  // ── §2: Posición ──────────────────────────────────────────────────────────
-
-  // Corrector hiperinflación en IAEe
+  // §2.2.3 Hiperinflación
   let IAEe_ef = IAEe_raw;
   if (inflation > 100) {
     IAEe_ef = IAEe_raw * (1 - inflation / 200);
     if (IAEe_ef < 0) IAEe_ef = 0;
   }
+  const IAEc_ef = IAEc_raw;
 
-  // §2.2.0: IAE_político si IAEe_ef < 10
-  let IAEc_ef = IAEc_raw;
+  // §2.2.0 IAE_político
   let IAE, useIAEpol = false;
-  if (IAEe_ef < 10) {
-    IAE = Math.max(IAEc_ef, IAEe_ef);
-    useIAEpol = true;
-  } else {
-    IAE = (IAEc_ef * 0.60) + (IAEe_ef * 0.40);
-  }
+  if (IAEe_ef < 10) { IAE = Math.max(IAEc_ef, IAEe_ef); useIAEpol = true; }
+  else               { IAE = (IAEc_ef * 0.60) + (IAEe_ef * 0.40); }
   IAE = clamp(IAE, 0, 100);
 
   const IUEe = IUE_raw * (IAE / 100);
+  const asym = IAEc_ef - IAEe_ef;
+
+  // Asym warning
+  const aw = g('asymWarn');
+  if (aw) aw.classList.toggle('visible', Math.abs(asym) > 30);
 
   // Clasificación
-  let classif = 'Demo.';
-  if (IAEc_ef >= 55) classif = 'Autorit.';
-  const asym = IAEc_ef - IAEe_ef;
-  if (Math.abs(asym) >= 15) {
-    if (asym > 0) classif += ' R1';
-    else classif += ' R2';
-  }
+  let classif = 'Democracia';
+  if (IAEc_ef >= 55) classif = 'Autoritarismo';
   if (IAEc_ef > 60 && IAEe_ef > 60) classif = 'Híbrido R3';
+  else if (asym >= 15) classif += ' R1';
+  else if (-asym >= 15) classif += ' R2';
+  if (Math.abs(asym) >= 10 && Math.abs(asym) < 15) classif += ' (limítrofe)';
 
-  // ── §4: Inhibidores ───────────────────────────────────────────────────────
-
+  // §4.4 II1
   const II1 = IAEc_ef < 50
     ? (II1p * 0.45 + II1s * 0.55)
     : (II1p * 0.35 + II1s * 0.65);
 
-  const II2b = (II2A * 0.40) + (II2B * 0.35) + (II2C * 0.25);
+  const II2b     = (II2A * 0.40) + (II2B * 0.35) + (II2C * 0.25);
   const II2total = (II2a * 0.30) + (II2b * 0.50) + (II2c * 0.20);
-
   const IC1_inst = IC1 * 0.35;
   const factCult = 1 - (II2cult / 100);
 
-  // ── §3: Fuerzas transmitidas ──────────────────────────────────────────────
-
-  // Factor_legislativo aplica solo en democracias (IAEc < 55)
+  // §3 Fuerzas transmitidas
   const fLeg = IAEc_ef < 55 ? factLeg : 1.00;
+  const IF1c_tx  = IF1c_raw * fLeg;
+  const IF1e_eff = inflation > 100 ? IF1e_raw * (1 - inflation / 200) : IF1e_raw;
 
-  const IF1c_tx = IF1c_raw * fLeg;
-  const IF1e_eff = inflation > 100
-    ? IF1e_raw * (1 - inflation / 200)
-    : IF1e_raw;
-
-  // IF2 según fuente
   let IF2c_eff = IF2c_raw;
   let IF2e_eff = IF2e_raw;
 
-  // Factor asimetría R1 en IF2e
+  // Factor asimetría R1/R2
   if (asym >= 15 && IAEc_ef > IAEe_ef) {
-    const factAsym = Math.max(0.60, 1 - 0.40 * ((asym - 15) / 85));
-    IF2e_eff = IF2e_eff * factAsym;
+    IF2e_eff = IF2e_eff * Math.max(0.60, 1 - 0.40 * ((asym - 15) / 85));
   }
-  // Factor asimetría R2 en IF2c
-  if ((IAEe_ef - IAEc_ef) >= 15) {
-    const asymR2 = IAEe_ef - IAEc_ef;
-    const factAsymR2 = Math.max(0.60, 1 - 0.40 * ((asymR2 - 15) / 85));
-    IF2c_eff = IF2c_eff * factAsymR2;
+  if ((-asym) >= 15) {
+    IF2c_eff = IF2c_eff * Math.max(0.60, 1 - 0.40 * ((-asym - 15) / 85));
   }
 
   const IF2e_tx = IF2e_eff * fLeg;
-
-  // IC2 efectivo en eje económico
   const IC2_econ_eff = external ? IC2_raw * 0.60 : IC2_raw;
 
-  // ── §5.1: IVR₁ ───────────────────────────────────────────────────────────
+  // §5.1 IVR₁
+  let IC1_amp = 1.0;
+  if (IF2src === 'GUBERNAMENTAL') IC1_amp = 1 + IC1_inst / 100;
 
-  // IC1 amplificador según fuente
-  let IC1_amp_IF2 = 1.0;
-  if (IF2src === 'GUBERNAMENTAL') IC1_amp_IF2 = 1 + IC1_inst / 100;
+  const IVR1c = IF1c_tx - (IF2c_eff * IC1_amp);
 
-  // IVR₁ civil
-  const IVR1c = IF1c_tx - (IF2c_eff * IC1_amp_IF2);
-
-  // Factor_II1 con corrector de transición
   let factII1 = 1 - II1 / 100;
-  if (IVR1c < 0 && IF2src === 'SOCIAL' && II1 > 50) {
-    factII1 = factII1 * 0.50;
-  } else if (IVR1c > 0 && antiSist && II1 > 50) {
-    factII1 = factII1 * 1.25;
-  }
+  if (IVR1c < 0 && IF2src === 'SOCIAL' && II1 > 50) factII1 *= 0.50;
+  else if (IVR1c > 0 && antiSist && II1 > 50)       factII1 *= 1.25;
 
-  // Factor_II2_civil
   let factII2_civil = 1 - II2total / 100;
-  if (represivo) factII2_civil = factII2_civil * 0.75;
+  if (represivo) factII2_civil *= 0.75;
 
-  // Vel₁_civil
   let Vel1c = IVR1c
     * (1 + IC1 / 100)
     * (1 + (IC2_raw > 0 ? IC2_raw : 0) / 100)
@@ -828,11 +1830,8 @@ function compute() {
   if (represivo && IC2_raw > 60) Vel1c *= 1.20;
   if (IC2_raw < 0) Vel1c *= (1 - Math.abs(IC2_raw) / 200);
 
-  // IVR₁ económico
   const IVR1e = IF1e_eff - IF2e_tx;
-  const factII2_econ = IAEc_ef < 50
-    ? (1 + II2total / 200)
-    : (1 - II2total / 100);
+  const factII2_econ = IAEc_ef < 50 ? (1 + II2total / 200) : (1 - II2total / 100);
   const factFreno = II2b > 60 ? (1 - II2b / 200) : 1.0;
 
   let Vel1e = IVR1e
@@ -849,474 +1848,462 @@ function compute() {
   const IF3s_IVR5 = polarAf ? IF3s * 0.20 : IF3s * 0.30;
   const IVR1h = IF3_int1 * IF3dir * factCult;
 
-  // ── Vector proyectado t+3 ─────────────────────────────────────────────────
+  // Vector proyectado t+3
   const IAEc_proj = clamp(IAEc_ef + Vel1c * 3, 0, 100);
   const IAEe_proj = clamp(IAEe_ef + Vel1e * 3, 0, 100);
   const IAE_proj  = (IAEc_proj * 0.60) + (IAEe_proj * 0.40);
   const IUE_proj  = clamp(IUE_raw + (IVR1h * 3 / Math.max(IAE_proj, 1) * 100), -100, 100);
 
-  // Erosión de inhibidores si antisistema activo
   const erosII1_ann  = antiSist ? (IF1c_raw * IC1) / 1000 : 0;
   const erosII2b_ann = antiSist ? (IF1c_raw * IC1) / 1500 : 0;
-  const II1_proj  = clamp(II1 - erosII1_ann * 3, 0, 100);
+  const II1_proj  = clamp(II1  - erosII1_ann * 3,  0, 100);
   const II2b_proj = clamp(II2b - erosII2b_ann * 3, 0, 100);
 
-  // ── §5.2: IVR₅ ───────────────────────────────────────────────────────────
-  const IVR5c = IF1c_tx - IF2c_eff * IC1_amp_IF2;
+  // §5.2 IVR₅
+  const IVR5c = IF1c_tx - IF2c_eff * IC1_amp;
   const IVR5e = IF1e_eff - IF2e_tx;
-
   const factII1_proj = 1 - II1_proj / 100;
   const factII2b_proj_civil = 1 - II2total / 100;
-  const factII2b_proj_econ = IAEc_ef < 50
-    ? (1 + II2total / 200)
-    : (1 - II2total / 100);
+  const factII2b_proj_econ  = IAEc_ef < 50 ? (1 + II2total / 200) : (1 - II2total / 100);
 
-  let Vel5c = IVR5c
-    * (1 + IC1 / 100)
-    * (1 + IC2_raw * 0.3 / 100)
-    * factII1_proj
-    * factII2b_proj_civil;
-
-  let Vel5e = IVR5e
-    * (1 + IC1 / 100)
-    * (1 + IC2_econ_eff * 0.3 / 100)
-    * factII1_proj
-    * factII2b_proj_econ;
+  let Vel5c = IVR5c * (1 + IC1/100) * (1 + IC2_raw * 0.3 / 100) * factII1_proj * factII2b_proj_civil;
+  let Vel5e = IVR5e * (1 + IC1/100) * (1 + IC2_econ_eff * 0.3 / 100) * factII1_proj * factII2b_proj_econ;
 
   const IF3_int5 = IF3b * 0.6 + IF3s_IVR5;
   const IVR5h = IF3_int5 * IF3dir * factCult;
 
-  // ── §5.3: IVR₂₀ ──────────────────────────────────────────────────────────
+  // §5.3 IVR₂₀
   const Vel20c = (IF1c_raw - IF2c_raw) * 0.5
     * (1 + IC1 / 100 * 0.1)
     * (1 - II2a / 100 * 0.3)
     * (1 - II2b_proj / 100 * 1.3);
-
   const Vel20e = (IF1e_raw - IF2e_raw) * 0.5
     * (1 + IC1 / 100 * 0.1)
     * (1 - II2a / 100 * 0.3)
     * (1 - II2b_proj / 100 * 1.3);
+  const IVR20h = IF3b * 1.0 * IF3dir * factCult;
 
-  const IF3_int20 = IF3b * 1.0;
-  const IVR20h = IF3_int20 * IF3dir * factCult;
-
-  // ── §5.5: Saturación ─────────────────────────────────────────────────────
+  // §5.5 Saturación
   let satConds = 0;
   if (IC2_raw > 75) satConds++;
   if (II1 < 20) satConds++;
   if (II2total < 30) satConds++;
-  const satObligatorio = satConds === 3;
-  const satInformativo = satConds === 2;
 
-  // ── §5.6: IRR ────────────────────────────────────────────────────────────
-  const IRR_golpe = (FFAA >= 55 && IC2_raw >= 65 && IC1 >= 25) || (FFAA >= 70 && IC2_raw >= 50);
-  const exLegActual = bloqueoLeg && (FFAA < 40); // ejecutivo < 40% escaños implícito en bloqueoLeg
+  // §5.6 IRR
+  const IRR_golpe     = (FFAA >= 55 && IC2_raw >= 65 && IC1 >= 25) || (FFAA >= 70 && IC2_raw >= 50);
   const IRR_autogolpe = IC1 >= 45 && bloqueoLeg && IC2_raw >= 40 && II2a <= 45;
-  const IRR_colapso = IC2_raw >= 90 && II1 <= 15 && II2total <= 20;
+  const IRR_colapso   = IC2_raw >= 90 && II1 <= 15 && II2total <= 20;
 
-  // ── §5.7: Módulo IV ───────────────────────────────────────────────────────
-  // ΔIF2c estimado (user debe establecerlo; usamos IF2c como proxy si > 15/20)
-  const deltaIF2c = IF2c_raw; // simplified: use raw as proxy for momentum
-  const ivGuardaIC2 = IC2_raw >= 55;
-
-  // Excepción guarda V1.1: si IC2 es puramente de legitimidad
-  // (simplificado: usuario activa via antiSist como proxy de crisis legitimidad)
+  // §5.7 IV
+  const ivGuardaIC2       = IC2_raw >= 55;
   const ivGuardaExcepcion = ivGuardaIC2 && antiSist && IC2_raw >= 55;
-  const ivGuardaEfectiva = ivGuardaIC2 && !ivGuardaExcepcion;
+  const ivGuardaEfectiva  = ivGuardaIC2 && !ivGuardaExcepcion;
 
   let ivActivo = false, ivRama = '—', ivVel = 0;
   if (!ivGuardaEfectiva) {
-    // Rama A
     if (II2b >= 50 && II2a >= 45 && deltaIF2c >= 15 && IC1 <= 60) {
       ivActivo = true; ivRama = 'A'; ivVel = Vel1c * 0.50 * -1;
     }
-    // Rama B (V1.1)
     if (!ivActivo && II2b >= 50 && II2a >= 45 && deltaIF2c >= 20 && IC1 > 60 && IC1 <= 80) {
       ivActivo = true; ivRama = 'B'; ivVel = Vel1c * 0.30 * -1;
     }
   }
 
-  // ── §8.9: State-building limit ───────────────────────────────────────────
+  // §8.9
   const stateBuildingLimit = IAE < 12;
 
-  // ── RSA ──────────────────────────────────────────────────────────────────
-  let rsaLevel = 0; // 0=Angosto 1=Medio 2=Amplio
+  // RSA
+  let rsaLevel = 0;
   const rsaTriggers = {
-    ic1: IC1 > 60,
-    if2src: IF2src !== 'SOCIAL',
-    highIF: IF1c_raw > 45 || IF2c_raw > 45 || IF1e_raw > 45 || IF2e_raw > 45,
+    ic1:      IC1 > 60,
+    if2src:   IF2src !== 'SOCIAL',
+    highIF:   IF1c_raw > 45 || IF2c_raw > 45 || IF1e_raw > 45 || IF2e_raw > 45,
     external: external,
-    ivB: ivActivo && ivRama === 'B',
+    ivB:      ivActivo && ivRama === 'B',
   };
   if (rsaTriggers.ic1 || rsaTriggers.if2src) rsaLevel = Math.max(rsaLevel, 1);
-  if (rsaTriggers.highIF || rsaTriggers.external) rsaLevel = Math.max(rsaLevel, 2);
-  if (rsaTriggers.ivB) rsaLevel = Math.max(rsaLevel, 2);
+  if (rsaTriggers.highIF || rsaTriggers.external || rsaTriggers.ivB) rsaLevel = Math.max(rsaLevel, 2);
 
-  // Spin dictator alert (V1.1) — proxy: IF2src social + IC1 > 40 + II2b < 50
-  const spinAlert = IF2src === 'SOCIAL' && IC1 > 40 && II2b < 50 && IAEc_ef > 30;
-  // Rentist flag — user would need IR input; proxy: external=false + low II2b + mid IAE
+  const spinAlert  = IF2src === 'SOCIAL' && IC1 > 40 && II2b < 50 && IAEc_ef > 30;
   const rentistFlag = !external && II2b < 30 && IAEe_ef < 50 && IAEc_ef > 60;
 
-  // ── Narrative check (IVR₅ vs IVR₁ sign flip) ─────────────────────────────
   const signFlipCivil = Math.sign(Vel5c) !== 0 && Math.sign(Vel1c) !== 0 && Math.sign(Vel5c) !== Math.sign(Vel1c);
   const signFlipEcon  = Math.sign(Vel5e) !== 0 && Math.sign(Vel1e) !== 0 && Math.sign(Vel5e) !== Math.sign(Vel1e);
 
   // ── UPDATE DOM ────────────────────────────────────────────────────────────
-  const fmt1 = v => sign(v) + r1(v);
-  const fmtVel = v => sign(v) + r1(v) + ' pts/año';
-  const fmtN = v => r0(v);
-
-  setMetric('o_IAE',   IAE,  fmtN, 'neu');
-  setMetric('o_IAEc',  IAEc_ef, fmtN, 'neu');
-  setMetric('o_IAEe',  IAEe_ef, fmtN, 'neu');
-  setMetric('o_IUE',   IUE_raw, fmt1, 'neu');
-  setMetric('o_IUEe',  IUEe, v => r1(v), 'neu');
+  // Tab 0: Posición
+  setMetric('o_IAE',  IAE,  r0, 'info');
+  setMetric('o_IAEc', IAEc_ef, r0, 'neu');
+  setMetric('o_IAEe', IAEe_ef, r0, 'neu');
+  setMetric('o_asym', Math.abs(r1(asym)), v => r0(v) + (Math.abs(asym)>=15?' ★R'+(asym>0?'1':'2'):''), Math.abs(asym)>=15?'warn':'neu');
+  setMetric('o_IAEpol', useIAEpol ? 'SÍ (§2.2.0)' : 'NO', v=>v, useIAEpol?'warn':'neu');
+  setMetric('o_IUE', IUE_raw, fmt1, 'neu');
+  setMetric('o_IUEe', IUEe, v=>r1(v), 'neu');
   g('o_class').textContent = classif;
-  setMetric('o_II1',   II1, fmtN, 'neu');
-  setMetric('o_II2b',  II2b, fmtN, 'neu');
-  setMetric('o_II2',   II2total, fmtN, 'neu');
-  setMetric('o_IC1inst', IC1_inst, v => r1(v), 'neu');
-  setMetric('o_factCult', factCult, v => r1(v * 100) + '%', 'neu');
+  g('o_class').className = 'out-v info';
+  setMetric('o_II1p',    II1p,    r0, 'neu');
+  setMetric('o_II1s',    II1s,    r0, 'neu');
+  setMetric('o_II1',     II1,     r0, 'info');
+  setMetric('o_II2b',    II2b,    r0, 'info');
+  setMetric('o_II2',     II2total,r0, 'info');
+  setMetric('o_IC1inst', IC1_inst,v=>r1(v), 'neu');
+  setMetric('o_factCult',factCult,v=>r1(v*100)+'%', 'neu');
 
-  g('o_IVR1c').textContent = fmt1(IVR1c);
-  g('o_IVR1c').className = 'out-v ' + velColor(IVR1c);
-  g('o_Vel1c').textContent = fmtVel(Vel1c);
-  g('o_Vel1c').className = 'out-v ' + velColor(Vel1c);
-  g('o_IVR1e').textContent = fmt1(IVR1e);
-  g('o_IVR1e').className = 'out-v ' + velColor(IVR1e);
-  g('o_Vel1e').textContent = fmtVel(Vel1e);
-  g('o_Vel1e').className = 'out-v ' + velColor(Vel1e);
-  g('o_IVR1h').textContent = fmt1(IVR1h);
-  g('o_IVR1h').className = 'out-v ' + velColor(IVR1h);
+  // Tab 1: IVR₁
+  setMetric('o_IVR1c', IVR1c, fmt1);
+  setMetric('o_fII1',  factII1, v=>r1(v));
+  setMetric('o_fII2c', factII2_civil, v=>r1(v));
+  setMetric('o_Vel1c', Vel1c, fmtVel);
+  setMetric('o_IVR1e', IVR1e, fmt1);
+  setMetric('o_IC2econEf', IC2_econ_eff, r0, 'neu');
+  setMetric('o_fII2e', factII2_econ, v=>r1(v));
+  setMetric('o_Vel1e', Vel1e, fmtVel);
+  setMetric('o_IF3i1', r1(IF3_int1), v=>v, 'neu');
+  setMetric('o_IVR1h', IVR1h, fmt1);
+  setMetric('o_IAEc_proj', IAEc_proj, r0, 'neu');
+  setMetric('o_IAEe_proj', IAEe_proj, r0, 'neu');
+  setMetric('o_IUE_proj',  IUE_proj,  v=>r1(v), 'neu');
+  setMetric('o_II1_proj',  II1_proj,  r0, 'neu');
+  setMetric('o_II2b_proj', II2b_proj, r0, 'neu');
 
-  setMetric('o_IAEc_proj', IAEc_proj, fmtN, 'neu');
-  setMetric('o_IAEe_proj', IAEe_proj, fmtN, 'neu');
-  setMetric('o_IUE_proj',  IUE_proj, v => r1(v), 'neu');
-  setMetric('o_II1_proj',  II1_proj, fmtN, 'neu');
-  setMetric('o_II2b_proj', II2b_proj, fmtN, 'neu');
+  setVelBar('vbar_c1','vnum_c1', Vel1c, 30);
+  setVelBar('vbar_e1','vnum_e1', Vel1e, 30);
 
-  g('o_Vel5c').textContent = fmtVel(Vel5c);
-  g('o_Vel5c').className = 'out-v ' + velColor(Vel5c);
-  g('o_Vel5e').textContent = fmtVel(Vel5e);
-  g('o_Vel5e').className = 'out-v ' + velColor(Vel5e);
-  g('o_IVR5h').textContent = fmt1(IVR5h);
-  g('o_IVR5h').className = 'out-v ' + velColor(IVR5h);
+  // Tab 2: IVR₅/IVR₂₀
+  setMetric('o_Vel5c',  Vel5c,  fmtVel);
+  setMetric('o_Vel5e',  Vel5e,  fmtVel);
+  setMetric('o_IVR5h',  IVR5h,  fmt1);
+  setMetric('o_Vel20c', Vel20c, fmtVel);
+  setMetric('o_Vel20e', Vel20e, fmtVel);
+  setMetric('o_IVR20h', IVR20h, fmt1);
+  setMetric('o_flipCivil', signFlipCivil ? '⚠ INVERSIÓN' : 'Consistente', v=>v, signFlipCivil?'warn':'ok');
+  setMetric('o_flipEcon',  signFlipEcon  ? '⚠ INVERSIÓN' : 'Consistente', v=>v, signFlipEcon?'warn':'ok');
 
-  g('o_Vel20c').textContent = fmtVel(Vel20c);
-  g('o_Vel20c').className = 'out-v ' + velColor(Vel20c);
-  g('o_Vel20e').textContent = fmtVel(Vel20e);
-  g('o_Vel20e').className = 'out-v ' + velColor(Vel20e);
-  g('o_IVR20h').textContent = fmt1(IVR20h);
-  g('o_IVR20h').className = 'out-v ' + velColor(IVR20h);
+  setVelBar('vbar_c1b','vnum_c1b', Vel1c, 30);
+  setVelBar('vbar_c5', 'vnum_c5',  Vel5c, 30);
+  setVelBar('vbar_c20','vnum_c20', Vel20c,30);
 
-  // Narrative warning
   const nb = g('narrativeBox');
-  if (signFlipCivil || signFlipEcon) {
-    nb.innerHTML = '<div style="color:var(--amber);font-family:var(--mono);font-size:9px;font-weight:600;margin-bottom:3px;">⚠ INVERSIÓN DE SIGNO IVR₅ vs IVR₁</div>'
-      + '<div style="font-size:9px;color:var(--text2);">El campo "Trayectoria narrativa" (§6.1) es obligatorio. Identificar el mecanismo de transición que explica el cambio de dirección.</div>';
-    nb.style.display = 'block';
-  } else nb.style.display = 'none';
-
-  // IRR flags
-  setFlag('fd_golpe', 'fv_golpe', IRR_golpe, IRR_golpe ? 'TRUE' : 'FALSE');
-  setFlag('fd_autogolpe', 'fv_autogolpe', IRR_autogolpe, IRR_autogolpe ? 'TRUE' : 'FALSE');
-  setFlag('fd_colapso', 'fv_colapso', IRR_colapso, IRR_colapso ? 'TRUE' : 'FALSE');
-
-  // IV flags
-  setFlag('fd_iv', 'fv_iv', ivActivo, ivActivo ? 'TRUE' : 'FALSE');
-  g('fv_ivRama').textContent = ivActivo ? ivRama : '—';
-  g('fv_ivRama').className = 'flag-val ' + (ivActivo ? 'on' : 'off');
-  g('fv_ivVel').textContent = ivActivo ? fmtVel(ivVel) : '—';
-  g('fv_ivVel').className = 'flag-val ' + (ivActivo ? 'warn' : 'off');
-
-  // §5.5 saturación
-  const satActive = satObligatorio || satInformativo;
-  setFlag('fd_sat', 'fv_sat', satActive, satConds + '/3', satObligatorio ? 'on' : (satInformativo ? 'warn' : 'off'));
-  setFlag('fd_satesc', 'fv_satesc', satObligatorio, satObligatorio ? 'OBLIGATORIO' : (satInformativo ? 'informativo' : 'no'), satObligatorio ? 'on' : (satInformativo ? 'warn' : 'off'));
-
-  // §8.9
-  setFlag('fd_sb', 'fv_sb', stateBuildingLimit, stateBuildingLimit ? 'ACTIVO' : 'no');
-
-  // RSA
-  const rsaLabels = ['ANGOSTO', 'MEDIO', 'AMPLIO'];
-  const rsaClasses = ['rsa-A', 'rsa-M', 'rsa-W'];
-  g('o_rsa').innerHTML = '<span class="rsa-badge ' + rsaClasses[rsaLevel] + '">' + rsaLabels[rsaLevel] + '</span>';
-
-  setFlag('fd_rsa1', 'fv_rsa1', rsaTriggers.ic1, rsaTriggers.ic1 ? 'sí' : 'no');
-  setFlag('fd_rsa2', 'fv_rsa2', rsaTriggers.if2src, rsaTriggers.if2src ? IF2src : 'no');
-  setFlag('fd_rsa3', 'fv_rsa3', rsaTriggers.highIF, rsaTriggers.highIF ? 'sí' : 'no');
-  setFlag('fd_rsa4', 'fv_rsa4', rsaTriggers.external, rsaTriggers.external ? 'sí' : 'no');
-  setFlag('fd_rsa5', 'fv_rsa5', rsaTriggers.ivB, rsaTriggers.ivB ? 'sí' : 'no');
-
-  setFlag('fd_spin', 'fv_spin', spinAlert, spinAlert ? 'ALERTA' : 'no', spinAlert ? 'warn' : 'off');
-  setFlag('fd_rentist', 'fv_rentist', rentistFlag, rentistFlag ? 'VER §1.4' : 'no', rentistFlag ? 'warn' : 'off');
-  setFlag('fd_repr', 'fv_repr', represivo, represivo ? 'ACTIVO' : 'no', represivo ? 'warn' : 'off');
-
-  // ── DRAW CANVAS ───────────────────────────────────────────────────────────
-  drawTriangle({
-    IAE, IAEc_ef, IAEe_ef, IUEe, IUE_raw,
-    IAEc_proj, IAEe_proj, IUE_proj,
-    Vel1c, Vel1e, IVR1h,
-    ivActivo, ivVel, ivRama,
-    classif, satObligatorio, stateBuildingLimit
-  });
-}
-
-// ── CANVAS DRAWING ────────────────────────────────────────────────────────────
-function drawTriangle(d) {
-  const canvas = g('triangleCanvas');
-  const area = canvas.parentElement;
-  canvas.width  = area.clientWidth  * window.devicePixelRatio;
-  canvas.height = area.clientHeight * window.devicePixelRatio;
-  canvas.style.width  = area.clientWidth  + 'px';
-  canvas.style.height = area.clientHeight + 'px';
-
-  const ctx = canvas.getContext('2d');
-  const sc = window.devicePixelRatio;
-  ctx.scale(sc, sc);
-  const W = area.clientWidth, H = area.clientHeight;
-
-  ctx.clearRect(0, 0, W, H);
-
-  // Triángulo: vértices en coordenadas de pantalla
-  const pad = 60;
-  const Tx = W / 2, Ty = pad;          // Anarquía (IAE=0)
-  const Lx = pad, Ly = H - pad;        // Comunismo (IAE=100, IUE=-100)
-  const Rx = W - pad, Ry = H - pad;    // Fascismo  (IAE=100, IUE=+100)
-
-  // Mapa: (IAE, IUEe) → (px, py)
-  function toScreen(IAE_v, IUEe_v) {
-    const t = IAE_v / 100; // 0=top, 1=base
-    // Centro de la base en t
-    const cx = Tx + (((Lx + Rx) / 2) - Tx) * t;
-    const cy = Ty + (((Ly + Ry) / 2) - Ty) * t;
-    // Ancho disponible en esa altura (proporción t del triángulo)
-    const halfW = ((Rx - Lx) / 2) * t;
-    const px = cx + (IUEe_v / 100) * halfW;
-    const py = cy;
-    return [px, py];
+  if (nb) {
+    if (signFlipCivil || signFlipEcon) {
+      nb.innerHTML = `<div class="narrative">⚠ <strong>Trayectoria narrativa obligatoria:</strong> IVR₅ difiere en signo de IVR₁ en el eje ${signFlipCivil?'civil':''} ${signFlipEcon?'económico':''}. Documentar mecanismo de transición según §6.1.</div>`;
+    } else { nb.innerHTML = ''; }
   }
 
-  // ── Fondo del triángulo con gradiente sutil ──
-  const grad = ctx.createLinearGradient(Tx, Ty, (Lx+Rx)/2, Ly);
-  grad.addColorStop(0, 'rgba(74,144,217,0.05)');
-  grad.addColorStop(1, 'rgba(26,30,38,0.3)');
-  ctx.beginPath();
-  ctx.moveTo(Tx, Ty);
-  ctx.lineTo(Lx, Ly);
-  ctx.lineTo(Rx, Ry);
-  ctx.closePath();
-  ctx.fillStyle = grad;
-  ctx.fill();
+  // Tab 3: Módulos
+  setFlag('fd_golpe','fv_golpe', IRR_golpe, IRR_golpe?'TRUE':'FALSE');
+  setFlag('fd_autogolpe','fv_autogolpe', IRR_autogolpe, IRR_autogolpe?'TRUE':'FALSE');
+  setFlag('fd_colapso','fv_colapso', IRR_colapso, IRR_colapso?'TRUE':'FALSE');
+  setFlag('fd_iv','fv_iv', ivActivo, ivActivo?'TRUE':'FALSE');
+  g('fv_ivRama').textContent = ivRama;
+  g('fv_ivVel').textContent  = ivActivo ? fmtVel(ivVel) : '—';
 
-  // ── Contorno ──
+  const satEl = g('fv_sat');
+  if (satEl) { satEl.textContent = satConds + '/3'; satEl.className = 'out-v ' + (satConds===3?'pos':satConds===2?'warn':'ok'); }
+  setMetric('sat_ic2', IC2_raw > 75 ? '✓' : '✗', v=>v, IC2_raw>75?'warn':'ok');
+  setMetric('sat_ii1', II1 < 20 ? '✓' : '✗', v=>v, II1<20?'warn':'ok');
+  setMetric('sat_ii2', II2total < 30 ? '✓' : '✗', v=>v, II2total<30?'warn':'ok');
+  const satesc = satConds === 3 ? 'OBLIGATORIO' : satConds === 2 ? 'Informativo' : 'No aplica';
+  setMetric('fv_satesc', satesc, v=>v, satConds===3?'pos':satConds===2?'warn':'ok');
+  setMetric('fv_sb',  stateBuildingLimit?'ACTIVO — §8.9':'Inactivo', v=>v, stateBuildingLimit?'warn':'ok');
+  setMetric('fv_spin', spinAlert?'ACTIVO':'Inactivo', v=>v, spinAlert?'warn':'ok');
+  setMetric('fv_rentist', rentistFlag?'ACTIVO (IR>70)':'Inactivo', v=>v, rentistFlag?'warn':'ok');
+  setMetric('o_erosII1',  antiSist?r1(erosII1_ann)+'pts/año':'—', v=>v, antiSist?'warn':'neu');
+  setMetric('o_erosII2b', antiSist?r1(erosII2b_ann)+'pts/año':'—', v=>v, antiSist?'warn':'neu');
+
+  // Tab 4: RSA & Flags
+  const rsaLabels = ['ANGOSTO','MEDIO','AMPLIO'];
+  const rsaClasses = ['rsa-A','rsa-M','rsa-W'];
+  const rsaEl = g('o_rsa');
+  if (rsaEl) rsaEl.innerHTML = `<span class="rsa-badge ${rsaClasses[rsaLevel]}">${rsaLabels[rsaLevel]}</span>`;
+
+  setFlag('fd_rsa1','fv_rsa1', rsaTriggers.ic1,      rsaTriggers.ic1      ? 'Activo':'—', 'warn');
+  setFlag('fd_rsa2','fv_rsa2', rsaTriggers.if2src,   rsaTriggers.if2src   ? 'Activo':'—', 'warn');
+  setFlag('fd_rsa3','fv_rsa3', rsaTriggers.highIF,   rsaTriggers.highIF   ? 'Activo':'—', 'warn');
+  setFlag('fd_rsa4','fv_rsa4', rsaTriggers.external, rsaTriggers.external ? 'Activo':'—', 'warn');
+  setFlag('fd_rsa5','fv_rsa5', rsaTriggers.ivB,      rsaTriggers.ivB      ? 'Activo':'—', 'warn');
+  setFlag('fd_repr','fv_repr', represivo, represivo?'TRUE':'FALSE');
+  setFlag('fd_spin2','fv_spin2', spinAlert, spinAlert?'ACTIVO':'Inactivo', 'warn');
+  setFlag('fd_rent2','fv_rent2', rentistFlag, rentistFlag?'ACTIVO':'Inactivo', 'warn');
+  setMetric('o_if2src', IF2src, v=>v, 'info');
+  setMetric('o_IC1inst2', IC1_inst, v=>r1(v), 'neu');
+  setMetric('o_extFlag', external?'TRUE':'FALSE', v=>v, external?'warn':'ok');
+
+  updateCheckStatus();
+
+  // Tab 5: Ficha §6.1
+  const commDone = ['q1','q2','q3','q4'].filter(k=>checks[k]==='si').length;
+  const anDone   = ['an1','an2','an3','an4'].filter(k=>checks[k]==='si').length;
+  const ficha = g('ficha61');
+  if (ficha) {
+    const caseName = g('caseName').value || '—';
+    const year0    = g('year0').value || '—';
+    ficha.innerHTML = `
+<div style="line-height:2;color:var(--text2);">
+<span style="color:var(--text3)">CASO:</span> ${caseName} · t=0: ${year0}<br>
+<span style="color:var(--text3)">IAE / IAEc_ef / IAEe_ef:</span> ${r0(IAE)} / ${r0(IAEc_ef)} / ${r0(IAEe_ef)}<br>
+<span style="color:var(--text3)">IUE_adj / IUEe:</span> ${fmt1(IUE_raw)} / ${r1(IUEe)}<br>
+<span style="color:var(--text3)">Check conmensurabilidad §2.2.4:</span> <span style="color:${commDone===4?'var(--green)':'var(--amber)'}">${commDone}/4</span><br>
+<span style="color:var(--text3)">IVR₁_civil / IVR₁_econ / IVR₁_horiz:</span> ${fmt1(IVR1c)} / ${fmt1(IVR1e)} / ${fmt1(IVR1h)}<br>
+<span style="color:var(--text3)">Vel₁_civil / Vel₁_econ:</span> ${fmtVel(Vel1c)} / ${fmtVel(Vel1e)}<br>
+<span style="color:var(--text3)">Vector t+3: IAEc_proj / IAEe_proj / IUE_proj / II1_proj / II2b_proj:</span><br>
+&nbsp;&nbsp;${r0(IAEc_proj)} / ${r0(IAEe_proj)} / ${r1(IUE_proj)} / ${r0(II1_proj)} / ${r0(II2b_proj)}<br>
+<span style="color:var(--text3)">Vel₅_civil / Vel₅_econ:</span> ${fmtVel(Vel5c)} / ${fmtVel(Vel5e)}<br>
+<span style="color:var(--text3)">Vel₂₀_civil / Vel₂₀_econ:</span> ${fmtVel(Vel20c)} / ${fmtVel(Vel20e)}<br>
+<span style="color:var(--text3)">RSA:</span> ${rsaLabels[rsaLevel]}<br>
+<span style="color:var(--text3)">IF2_fuente:</span> ${IF2src}<br>
+<span style="color:var(--text3)">IC1_inst:</span> ${r1(IC1_inst)}<br>
+<span style="color:var(--text3)">restricción_externa:</span> ${external?'TRUE':'FALSE'}<br>
+<span style="color:var(--text3)">Factor_II1 (cond.):</span> ${r1(factII1)}<br>
+<span style="color:var(--text3)">Factor_amort_cultural:</span> ${r1(factCult)} (II2b_cultural=${II2cult})<br>
+<span style="color:var(--text3)">IRR_golpe / autogolpe / colapso:</span> ${IRR_golpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} / ${IRR_autogolpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} / ${IRR_colapso?'<span style="color:var(--red)">TRUE</span>':'FALSE'}<br>
+<span style="color:var(--text3)">IV:</span> ${ivActivo?`<span style="color:var(--amber)">TRUE Rama ${ivRama} — ${fmtVel(ivVel)}</span>`:'FALSE'}<br>
+<span style="color:var(--text3)">§5.5 condición (0-3):</span> ${satConds}<br>
+<span style="color:var(--text3)">II1_proc / II1_soc / II1_compuesto:</span> ${r0(II1p)} / ${r0(II1s)} / ${r0(II1)}<br>
+<span style="color:var(--text3)">II2b_DimA / DimB / DimC / total:</span> ${r0(II2A)} / ${r0(II2B)} / ${r0(II2C)} / ${r0(II2b)}<br>
+<span style="color:var(--text3)">IF_check_anti_nivel:</span> <span style="color:${anDone===4?'var(--green)':'var(--amber)'}">${anDone}/4</span><br>
+${represivo?'<span style="color:var(--red)">⚠ IAEc_represivo ACTIVO — Protocolo §1.3 requerido</span><br>':''}\
+${spinAlert?'<span style="color:var(--amber)">⚠ spin_dictator_alert: revisar erosión civil por mecanismos de mercado</span><br>':''}\
+${stateBuildingLimit?'<span style="color:var(--amber)">⚠ §8.9 ACTIVO — IVR no aplicable en state-building</span><br>':''}
+</div>`;
+  }
+
+  // Store for canvas
+  lastData = {
+    IAE, IAEc_ef, IAEe_ef, IUEe, IUE_raw, IUE_proj,
+    IAEc_proj, IAEe_proj, IAE_proj,
+    Vel1c, Vel1e, ivActivo, ivRama, ivVel,
+    stateBuildingLimit, satObligatorio: satConds===3,
+    classif, caseName: g('caseName').value || 'Caso'
+  };
+
+  drawTriangle();
+}
+
+// ── CANVAS ─────────────────────────────────────────────────────────────────
+function drawTriangle() {
+  const canvas = g('tri');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W   = canvas.offsetWidth;
+  const H   = canvas.offsetHeight;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  const d = lastData;
+
+  // Triangle geometry
+  const pad  = 60;
+  const TW   = W - pad * 2;
+  const TH   = H - pad * 2;
+  const apex = { x: W / 2, y: pad };
+  const bl   = { x: pad, y: pad + TH };
+  const br   = { x: pad + TW, y: pad + TH };
+
+  function toScreen(IAE, IUEe_val) {
+    const t = IAE / 100;
+    const s = IUEe_val / 100;
+    const lx = apex.x + (bl.x - apex.x) * t;
+    const rx = apex.x + (br.x - apex.x) * t;
+    const y  = apex.y + (bl.y - apex.y) * t;
+    const x  = lx + (rx - lx) * (s + 1) / 2;
+    return [x, y];
+  }
+
+  // Subtle grid lines
+  for (let pct = 20; pct <= 80; pct += 20) {
+    const t = pct / 100;
+    const lx = apex.x + (bl.x - apex.x) * t;
+    const rx = apex.x + (br.x - apex.x) * t;
+    const y  = apex.y + (bl.y - apex.y) * t;
+    ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(rx, y);
+    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([3,6]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(126,135,159,0.4)';
+    ctx.font = `8px 'DM Mono', monospace`;
+    ctx.textAlign = 'right';
+    ctx.fillText(pct, lx - 5, y + 3);
+  }
+
+  // Triangle outline
   ctx.beginPath();
-  ctx.moveTo(Tx, Ty);
-  ctx.lineTo(Lx, Ly);
-  ctx.lineTo(Rx, Ry);
+  ctx.moveTo(apex.x, apex.y);
+  ctx.lineTo(bl.x, bl.y);
+  ctx.lineTo(br.x, br.y);
   ctx.closePath();
-  ctx.strokeStyle = 'rgba(74,144,217,0.25)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // ── Rombo democrático §2.6 ──
+  // Democratic rhombus
   const romboPts = [];
-  for (let iae = 15; iae <= 55; iae += 1) {
-    let lim;
-    if (iae >= 35) lim = 30 * (55 - iae) / 20;
-    else lim = 30 * (iae - 15) / 20;
-    const [px, py] = toScreen(iae, lim);
-    romboPts.push([px, py]);
+  for (let iae = 15; iae <= 55; iae += 2) {
+    const lim = iae >= 35 ? 30*(55-iae)/20 : 30*(iae-15)/20;
+    romboPts.push(toScreen(iae, -lim));
   }
-  const romboPtsL = [];
-  for (let iae = 55; iae >= 15; iae -= 1) {
-    let lim;
-    if (iae >= 35) lim = 30 * (55 - iae) / 20;
-    else lim = 30 * (iae - 15) / 20;
-    const [px, py] = toScreen(iae, -lim);
-    romboPtsL.push([px, py]);
+  for (let iae = 55; iae >= 15; iae -= 2) {
+    const lim = iae >= 35 ? 30*(55-iae)/20 : 30*(iae-15)/20;
+    romboPts.push(toScreen(iae, lim));
   }
   ctx.beginPath();
-  romboPts.forEach(([x,y], i) => i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
-  romboPtsL.forEach(([x,y]) => ctx.lineTo(x,y));
+  romboPts.forEach(([x,y],i) => i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
   ctx.closePath();
-  ctx.fillStyle = 'rgba(61,189,138,0.07)';
+  ctx.fillStyle   = 'rgba(62,199,138,0.05)';
+  ctx.strokeStyle = 'rgba(62,199,138,0.25)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(61,189,138,0.3)';
-  ctx.lineWidth = 0.8;
-  ctx.setLineDash([4, 3]);
-  ctx.stroke();
-  ctx.setLineDash([]);
 
-  // ── Etiquetas de vértices ──
-  ctx.font = '10px IBM Plex Mono, monospace';
-  ctx.fillStyle = 'rgba(122,132,153,0.7)';
-  ctx.textAlign = 'center';
-  ctx.fillText('Anarquía', Tx, Ty - 12);
-  ctx.fillText('IAE=0', Tx, Ty - 2);
-  ctx.textAlign = 'left';
-  ctx.fillText('Comunismo', Lx - 4, Ly + 14);
-  ctx.fillText('IAE=100, IUE=−100', Lx - 4, Ly + 24);
-  ctx.textAlign = 'right';
-  ctx.fillText('Fascismo/Teocracia', Rx + 4, Ry + 14);
-  ctx.fillText('IAE=100, IUE=+100', Rx + 4, Ry + 24);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = 'rgba(61,189,138,0.5)';
-  ctx.font = '9px IBM Plex Mono, monospace';
+  // Vertex labels
+  const labels = [
+    { pos: apex, label: 'Anarquía', sub: 'IAE=0', dy: -14 },
+    { pos: bl,   label: 'Comunismo', sub: 'IUEe=−100', dy: 16 },
+    { pos: br,   label: 'Fascismo', sub: 'IUEe=+100', dy: 16 },
+  ];
+  ctx.font = `500 10px 'DM Sans', sans-serif`;
+  labels.forEach(({ pos, label, sub, dy }) => {
+    ctx.fillStyle = 'rgba(126,135,159,0.7)';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, pos.x, pos.y + dy);
+    ctx.font = `9px 'DM Mono', monospace`;
+    ctx.fillStyle = 'rgba(126,135,159,0.4)';
+    ctx.fillText(sub, pos.x, pos.y + dy + 12);
+    ctx.font = `500 10px 'DM Sans', sans-serif`;
+  });
 
-  // ── Líneas de referencia IAE ──
-  for (const iaeRef of [25, 50, 75]) {
-    const [lx, ly] = toScreen(iaeRef, -100);
-    const [rx, ry] = toScreen(iaeRef, 100);
-    ctx.beginPath();
-    ctx.moveTo(lx, ly); ctx.lineTo(rx, ry);
-    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-    ctx.lineWidth = 0.5;
-    ctx.setLineDash([2, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(122,132,153,0.4)';
-    ctx.font = '8px IBM Plex Mono, monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText(iaeRef, lx - 4, ly + 3);
-  }
-
-  // ── Punto t=0 actual ──
+  // Current position t=0
   const [cx0, cy0] = toScreen(d.IAE, d.IUEe);
 
-  // Proyección t+3
-  const IAE_proj = (d.IAEc_proj * 0.60) + (d.IAEe_proj * 0.40);
-  const IUEe_proj = d.IUE_proj * (IAE_proj / 100);
-  const [cx3, cy3] = toScreen(IAE_proj, IUEe_proj);
+  // t+3 projection
+  const IAE_p3 = (d.IAEc_proj * 0.60) + (d.IAEe_proj * 0.40);
+  const IUEe_p3 = d.IUE_proj * (IAE_p3 / 100);
+  const [cx3, cy3] = toScreen(IAE_p3, IUEe_p3);
 
-  // Proyección IVR₅ desde t+3 (extrapolamos 5 años más)
+  // t+5-10 projection (using IVR₅ velocities extrapolated from t+3)
   const IAEc_5 = clamp(d.IAEc_proj + d.Vel1c * 5, 0, 100);
   const IAEe_5 = clamp(d.IAEe_proj + d.Vel1e * 5, 0, 100);
   const IAE_5  = (IAEc_5 * 0.60) + (IAEe_5 * 0.40);
   const IUEe_5 = d.IUE_proj * (IAE_5 / 100);
   const [cx5, cy5] = toScreen(IAE_5, IUEe_5);
 
-  // ── Traza de trayectoria ──
+  // Draw trajectory t=0 → t+3
   ctx.beginPath();
   ctx.moveTo(cx0, cy0);
   ctx.lineTo(cx3, cy3);
-  ctx.strokeStyle = 'rgba(74,144,217,0.6)';
+  ctx.strokeStyle = 'rgba(91,138,245,0.7)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
+  // Arrow at t+3
+  if (cx0 !== cx3 || cy0 !== cy3) {
+    const ang = Math.atan2(cy3 - cy0, cx3 - cx0);
+    const ax = cx3 - Math.cos(ang)*4, ay = cy3 - Math.sin(ang)*4;
+    ctx.beginPath();
+    ctx.moveTo(ax + Math.cos(ang-2.5)*9, ay + Math.sin(ang-2.5)*9);
+    ctx.lineTo(ax, ay);
+    ctx.lineTo(ax + Math.cos(ang+2.5)*9, ay + Math.sin(ang+2.5)*9);
+    ctx.strokeStyle = 'rgba(91,138,245,0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // t+3 → t+5
   ctx.beginPath();
   ctx.moveTo(cx3, cy3);
   ctx.lineTo(cx5, cy5);
-  ctx.strokeStyle = 'rgba(74,144,217,0.3)';
+  ctx.strokeStyle = 'rgba(91,138,245,0.3)';
   ctx.lineWidth = 1;
-  ctx.setLineDash([4, 3]);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);
 
-  // Arrow IVR₁
-  const ang = Math.atan2(cy3 - cy0, cx3 - cx0);
-  const arrLen = 10;
-  const ax = cx3 - Math.cos(ang) * 5, ay = cy3 - Math.sin(ang) * 5;
-  ctx.beginPath();
-  ctx.moveTo(ax + Math.cos(ang - 2.4) * arrLen, ay + Math.sin(ang - 2.4) * arrLen);
-  ctx.lineTo(ax, ay);
-  ctx.lineTo(ax + Math.cos(ang + 2.4) * arrLen, ay + Math.sin(ang + 2.4) * arrLen);
-  ctx.strokeStyle = 'rgba(74,144,217,0.9)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // Módulo IV — flecha invertida si activo
+  // IV inflexión
   if (d.ivActivo) {
     const ivIAEc = clamp(d.IAEc_proj + d.ivVel * 3, 0, 100);
-    const ivIAEe = d.IAEe_proj;
-    const ivIAE  = (ivIAEc * 0.60) + (ivIAEe * 0.40);
-    const ivIUEe = IUEe_proj;
-    const [ivX, ivY] = toScreen(ivIAE, ivIUEe);
-
+    const ivIAE  = (ivIAEc * 0.60) + (d.IAEe_proj * 0.40);
+    const [ivX, ivY] = toScreen(ivIAE, IUEe_p3);
     ctx.beginPath();
     ctx.moveTo(cx3, cy3);
     ctx.lineTo(ivX, ivY);
-    ctx.strokeStyle = d.ivRama === 'B' ? 'rgba(232,165,61,0.7)' : 'rgba(232,165,61,0.9)';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([3, 3]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // IV dot
-    ctx.beginPath();
-    ctx.arc(ivX, ivY, 4, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(232,165,61,0.8)';
-    ctx.fill();
-    ctx.font = '9px IBM Plex Mono, monospace';
-    ctx.fillStyle = 'rgba(232,165,61,0.9)';
+    ctx.strokeStyle = d.ivRama === 'B' ? 'rgba(240,168,67,0.65)' : 'rgba(240,168,67,0.9)';
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(ivX, ivY, 4, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(240,168,67,0.8)'; ctx.fill();
+    ctx.font = `9px 'DM Mono', monospace`;
+    ctx.fillStyle = 'rgba(240,168,67,0.9)';
     ctx.textAlign = 'left';
-    ctx.fillText('IV Rama ' + d.ivRama, ivX + 6, ivY + 3);
+    ctx.fillText('IV '+ d.ivRama, ivX+6, ivY+3);
   }
 
-  // ── Punto t+3 ──
-  ctx.beginPath();
-  ctx.arc(cx3, cy3, 5, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(74,144,217,0.5)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(74,144,217,0.9)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  // t+3 dot
+  ctx.beginPath(); ctx.arc(cx3, cy3, 5, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(91,138,245,0.4)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(91,138,245,0.9)'; ctx.lineWidth=1; ctx.stroke();
 
-  // ── Punto t+5–10 ──
-  ctx.beginPath();
-  ctx.arc(cx5, cy5, 4, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(74,144,217,0.25)';
-  ctx.fill();
+  // t+5 dot
+  ctx.beginPath(); ctx.arc(cx5, cy5, 3, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(91,138,245,0.2)'; ctx.fill();
 
-  // ── Punto principal t=0 ──
-  const isInRombo = d.IAE >= 15 && d.IAE <= 55 && Math.abs(d.IUEe) <= (d.IAE >= 35 ? 30 * (55 - d.IAE) / 20 : 30 * (d.IAE - 15) / 20);
-  const ptColor = d.stateBuildingLimit ? '#8b67d9'
-    : d.satObligatorio ? '#d9534a'
-    : isInRombo ? '#3dbd8a'
-    : '#4a90d9';
+  // Main point t=0
+  const isInRombo = d.IAE >= 15 && d.IAE <= 55 &&
+    Math.abs(d.IUEe) <= (d.IAE>=35 ? 30*(55-d.IAE)/20 : 30*(d.IAE-15)/20);
+  const ptColor = d.stateBuildingLimit ? '#9b7fea'
+    : d.satObligatorio ? '#e05c5c'
+    : isInRombo ? '#3ec78a'
+    : '#5b8af5';
 
-  ctx.beginPath();
-  ctx.arc(cx0, cy0, 8, 0, Math.PI * 2);
-  ctx.fillStyle = ptColor + 'cc';
-  ctx.fill();
-  ctx.strokeStyle = ptColor;
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  // Glow
+  const grd = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, 20);
+  grd.addColorStop(0, ptColor + '40');
+  grd.addColorStop(1, ptColor + '00');
+  ctx.beginPath(); ctx.arc(cx0, cy0, 20, 0, Math.PI*2);
+  ctx.fillStyle = grd; ctx.fill();
 
-  // ── Etiqueta del punto ──
-  const caseName = g('caseName').value || 'Caso';
-  ctx.font = '600 11px IBM Plex Mono, monospace';
+  ctx.beginPath(); ctx.arc(cx0, cy0, 8, 0, Math.PI*2);
+  ctx.fillStyle = ptColor + 'cc'; ctx.fill();
+  ctx.strokeStyle = ptColor; ctx.lineWidth = 2; ctx.stroke();
+
+  // Label
+  ctx.font = `600 11px 'DM Mono', monospace`;
   ctx.fillStyle = ptColor;
-  ctx.textAlign = cx0 > W / 2 ? 'right' : 'left';
-  const lx = cx0 > W / 2 ? cx0 - 12 : cx0 + 12;
-  ctx.fillText(caseName, lx, cy0 - 10);
-  ctx.font = '9px IBM Plex Mono, monospace';
-  ctx.fillStyle = 'rgba(200,205,216,0.7)';
+  const align = cx0 > W/2 ? 'right' : 'left';
+  ctx.textAlign = align;
+  const lx = cx0 > W/2 ? cx0 - 14 : cx0 + 14;
+  ctx.fillText(d.caseName, lx, cy0 - 11);
+  ctx.font = `9px 'DM Mono', monospace`;
+  ctx.fillStyle = 'rgba(212,216,232,0.6)';
   ctx.fillText(`IAE=${Math.round(d.IAE)} IUEe=${Math.round(d.IUEe)}`, lx, cy0 + 2);
 
-  // ── Leyenda ──
-  const lex = 14, ley = H - 80;
-  const legItems = [
-    { c: '#4a90d9', label: '● t=0 actual' },
-    { c: 'rgba(74,144,217,0.5)', label: '● t+3 (IVR₁)' },
-    { c: 'rgba(74,144,217,0.25)', label: '● t+5–10 (IVR₅)' },
-    { c: '#e8a53d', label: '● IV inflexión' },
-    { c: '#3dbd8a', label: '▪ Rombo democrático' },
+  // Legend
+  const leg = [
+    { c:'#5b8af5', label:'● t=0' },
+    { c:'rgba(91,138,245,0.5)', label:'● t+3' },
+    { c:'rgba(91,138,245,0.25)', label:'● t+5–10' },
+    { c:'#f0a843', label:'● IV inflexión' },
+    { c:'#3ec78a', label:'▪ Rombo democrático' },
   ];
-  ctx.font = '9px IBM Plex Mono, monospace';
+  ctx.font = `9px 'DM Mono', monospace`;
   ctx.textAlign = 'left';
-  legItems.forEach(({ c, label }, i) => {
+  const ley = H - 70;
+  leg.forEach(({ c, label }, i) => {
     ctx.fillStyle = c;
-    ctx.fillText(label, lex, ley + i * 13);
+    ctx.fillText(label, 14, ley + i * 13);
   });
 }
 
-// ── INIT ──────────────────────────────────────────────────────────────────────
-// Sync all display values
-['IAEc','IAEe','IUE','inflation','IF1c','IF1e','IF2c','IF2e','IF3b','IF3s',
- 'IC1','IC2','II1p','II1s','II2A','II2B','II2C','II2cult','II2a','II2c','FFAA'].forEach(id => sync(id));
+// ── INIT ───────────────────────────────────────────────────────────────────
+['IAEc','IAEe','IUE','inflation','IF1c','IF1e','IF2c','IF2e',
+ 'IF3b','IF3s','IC1','IC2','II1p','II1s','II2A','II2B','II2C',
+ 'II2cult','II2a','II2c','FFAA','deltaIF2c'].forEach(id => sync(id));
+
+['IF1c','IF1e','IF2c','IF2e'].forEach(id => updateIfVel(id));
 
 compute();
-window.addEventListener('resize', compute);
+updateCheckStatus();
+window.addEventListener('resize', drawTriangle);
 </script>
 </body>
 </html>
