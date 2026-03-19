@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEP — Calculadora V1.4</title>
+<title>MEP — Calculadora V1.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
 <style>
@@ -732,7 +732,7 @@ canvas#tri {
   <span class="topbar-title">Modelo de Espectro Político — Calculadora Interactiva</span>
   <div class="topbar-right">
     <span id="checkStatus" class="check-status pending">⚪ Checks pendientes</span>
-    <span class="version-pill">V1.4</span>
+    <span class="version-pill">V1.5</span>
   </div>
 </header>
 
@@ -970,13 +970,17 @@ canvas#tri {
 
     <div class="field">
       <div class="field-row">
-        <span class="field-name">IF1e — Expansión económica<span class="tip" data-tip="Momentum de cambio hacia mayor IAEe. Componentes: tasa cambio gasto/PIB (25%), tasa cambio empleo público (20%), déficit estructural (20%), continuidad bloque (10%), demanda legislativa expansiva (25%).">?</span></span>
+        <span class="field-name">IF1e — Expansión económica<span class="tip" data-tip="Momentum de cambio hacia mayor IAEe. Componentes: tasa cambio gasto/PIB (25%), tasa cambio empleo público (20%), déficit estructural (20%), continuidad bloque (10%), demanda legislativa expansiva (25%). ⚠ Cuando IF2_fuente=GUBERNAMENTAL con oposición social activa (>20% del voto con plataforma expansiva), IF1e puede subestimarse si no se codifica la presión opositora hacia mayor Estado.">?</span></span>
         <span class="field-val" id="v_IF1e">10</span>
       </div>
       <div class="field-desc">Presión marginal de expansión estatal económica en la ventana</div>
       <input type="range" id="IF1e" min="0" max="100" value="10" oninput="sync('IF1e');compute();updateIfVel('IF1e')">
       <div class="range-labels"><span>0</span><span>100 ★RSA</span></div>
       <div class="if-velocity" id="ifv_IF1e">— Velocidad implícita: <span>—</span></div>
+      <div id="if1e_warn" style="display:none;" class="check-proto" style="margin:6px 0 0 0;">
+        <div class="check-proto-title">⚠ Posible subestimación de IF1e</div>
+        <div class="check-proto-q">IF2_fuente=GUBERNAMENTAL activo. Si hay oposición social con agenda expansiva documentada (sindicatos, partidos, movilización), esa presión debe entrar en IF1e — no desaparece porque no esté en el gobierno.</div>
+      </div>
     </div>
   </div>
 
@@ -1523,6 +1527,7 @@ canvas#tri {
         <div class="out-metric"><span class="out-k">IC2_econ_ef</span><span class="out-v neu" id="o_IC2econEf">—</span></div>
         <div class="out-metric"><span class="out-k">Factor_II2_econ</span><span class="out-v neu" id="o_fII2e">—</span></div>
         <div class="out-metric"><span class="out-k">Amp_IC1_econ</span><span class="out-v neu" id="o_ampIC1econ">—</span></div>
+        <div class="out-metric"><span class="out-k">Freno_II1_econ</span><span class="out-v neu" id="o_frenoII1econ">—</span></div>
         <div class="out-metric"><span class="out-k">CMA_factor</span><span class="out-v neu" id="o_cmaFactor">—</span></div>
         <div class="out-metric"><span class="out-k">Vel₁_econ bruta</span><span class="out-v" id="o_Vel1e_bruta">—</span></div>
         <div class="out-metric"><span class="out-k">Vel₁_econ efect.</span><span class="out-v" id="o_Vel1e">—</span></div>
@@ -1940,6 +1945,10 @@ function compute() {
   const c9Factor = c9Active ? (1 - IAEc_ef / 100) : 1.0;
   if (c9Active) IF2c_eff = IF2c_eff * c9Factor;
 
+  // Show IF1e underestimation warning when GUBERNAMENTAL
+  const if1eWarn = g('if1e_warn');
+  if (if1eWarn) if1eWarn.style.display = (IF2src === 'GUBERNAMENTAL') ? 'block' : 'none';
+
   // C9 display
   const c9El = g('c9_display');
   if (c9El) {
@@ -2021,10 +2030,21 @@ function compute() {
   // C6: Amplificador_IC1_econ — neutralizar doble contabilización cuando GUBERNAMENTAL
   const ampIC1econ = IF2src === 'GUBERNAMENTAL' ? (1 + IC1_inst / 100) : (1 + IC1 / 100);
 
+  // C10 (V1.5): Corrección de doble contabilización II1 / factor_leg_contracción
+  // en eje económico. Cuando factor_leg_contracción = 1.0, el Congreso acompaña
+  // o es neutral frente a la contracción: su capacidad de bloqueo ya está
+  // capturada en el factor legislativo. Aplicar II1 completo sobreestima el freno
+  // porque II1_proc y factor_leg_contracción miden parcialmente lo mismo.
+  // Solución: cuando fLegCon = 1.0, solo entra II1_soc como freno cultural.
+  // Cuando fLegCon < 1.0, hay bloqueo legislativo real → II1 completo aplica.
+  const freno_II1_econ = (IVR1e_tent < 0 && fLegCon >= 1.0)
+    ? (1 - II1s / 100)   // solo freno social/cultural
+    : (1 - II1 / 100);   // freno institucional completo
+
   let Vel1e_bruta = IVR1e
     * ampIC1econ
     * (1 + (IC2_econ_eff > 0 ? IC2_econ_eff : 0) / 100)
-    * (1 - II1 / 100)
+    * freno_II1_econ
     * factII2_econ
     * factFreno;
   if (IC3) Vel1e_bruta *= 1.50;
@@ -2039,8 +2059,12 @@ function compute() {
   }
   const Vel1e_postCMA = Vel1e_bruta * cmaFactor;
 
-  // C5: Techo_econ = 12 pts/año
-  const TECHO_ECON = 12;
+  // C5: Techo_econ = 8 pts/año (V1.5: reducido desde 12.
+  // Ancla empírica: Chile 1975 — el ajuste estructural más rápido documentado
+  // con fuentes del modelo no supera 8 pts/año en IAEe compuesto.
+  // Techo de 12 era demasiado permisivo: aun con C6+C7+C8, producía
+  // IAEe_proj = 10 en t+3 y saturación en t+8.)
+  const TECHO_ECON = 8;
   const Vel1e = clamp(Vel1e_postCMA, -TECHO_ECON, TECHO_ECON);
   const truncEcon = Math.abs(Vel1e_postCMA) > TECHO_ECON;
 
@@ -2107,9 +2131,14 @@ function compute() {
   else if (IF2src === 'SOCIAL') factII2_econ_proj = 1 + II2total_proj / 200;
   else                          factII2_econ_proj = 1.0;
 
+  // C10 también en IVR₅: freno_II1_econ_proj usa II1_soc proyectado
+  // cuando fLegCon = 1.0 (condición persiste en horizonte 5)
+  const freno_II1_econ_proj = (IVR5e < 0 && fLegCon >= 1.0)
+    ? (1 - II1s / 100)      // II1_soc no se erosiona con antiSist (solo II1 completo)
+    : (1 - II1_proj / 100);
+
   // §5.2: Vel₅ usa (1+IC1/100) COMPLETO en ambos ejes según tabla §5.4.
   // C6 (ampIC1econ reducido) solo aplica a IVR₁, no a IVR₅.
-  // IC2 se multiplica × 0.3 en IVR₅ (tabla §5.4).
   let Vel5c_bruta = IVR5c
     * (1 + IC1/100)
     * (1 + IC2_raw * 0.3 / 100)
@@ -2118,7 +2147,7 @@ function compute() {
   let Vel5e_bruta = IVR5e
     * (1 + IC1/100)
     * (1 + IC2_econ_eff * 0.3 / 100)
-    * (1 - II1_proj / 100)
+    * freno_II1_econ_proj
     * factII2_econ_proj;
 
   // C5: Vel₅ hereda techos
@@ -2229,10 +2258,11 @@ function compute() {
   setMetric('o_IC2econEf', IC2_econ_eff, r0, 'neu');
   setMetric('o_fII2e', factII2_econ, v=>r1(v));
   setMetric('o_ampIC1econ', r1(ampIC1econ), v=>v, 'neu');
+  setMetric('o_frenoII1econ', r1(freno_II1_econ), v=>v + (fLegCon >= 1.0 && IVR1e_tent < 0 ? ' (II1_soc)' : ' (II1)'), 'neu');
   setMetric('o_cmaFactor', cmaAplied ? r1(cmaFactor) : 'N/A', v=>v, cmaAplied?'warn':'neu');
   setMetric('o_Vel1e_bruta', Vel1e_bruta, fmtVel);
   setMetric('o_Vel1e', Vel1e, fmtVel);
-  setMetric('o_truncEcon', truncEcon ? '⚠ SÍ (±12)' : 'No', v=>v, truncEcon?'warn':'ok');
+  setMetric('o_truncEcon', truncEcon ? '⚠ SÍ (±8)' : 'No', v=>v, truncEcon?'warn':'ok');
   setMetric('o_IF3i1', r1(IF3_int1), v=>v, 'neu');
   setMetric('o_IVR1h', IVR1h, fmt1);
   setMetric('o_IAEc_proj', IAEc_proj, r0, 'neu');
@@ -2339,6 +2369,7 @@ ${(truncCivil||truncEcon)?`<span style="color:var(--amber)">velocidad_truncada: 
 <span style="color:var(--text3)">RSA:</span> ${rsaLabels[rsaLevel]} · Amplificador_IC1_econ: ${r1(ampIC1econ)}<br>
 <span style="color:var(--text3)">IC1_inst:</span> ${r1(IC1_inst)} · Factor_amort_cultural: ${r1(factCult)}<br>
 <span style="color:var(--text3)">restricción_externa:</span> ${external?'TRUE ('+dirExt+')':'FALSE'}<br>
+<span style="color:var(--text3)">Freno_II1_econ:</span> ${r1(freno_II1_econ)}${fLegCon >= 1.0 && IVR1e_tent < 0 ? ' (C10: usando II1_soc='+r0(II1s)+'; fLegCon=1.0)' : ' (II1 completo)'}<br>
 <span style="color:var(--text3)">Factor_II1:</span> ${r1(factII1)} · Factor_II2_econ: ${r1(factII2_econ)}<br>
 <span style="color:var(--text3)">IRR:</span> golpe=${IRR_golpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} autogolpe=${IRR_autogolpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} colapso=${IRR_colapso?'<span style="color:var(--red)">TRUE</span>':'FALSE'}<br>
 <span style="color:var(--text3)">IV:</span> ${ivActivo?`<span style="color:var(--amber)">TRUE Rama ${ivRama} — ${fmtVel(ivVel)}</span>`:'FALSE'}<br>
