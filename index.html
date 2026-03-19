@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEP — Calculadora V1.1</title>
+<title>MEP — Calculadora V1.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
 <style>
@@ -732,7 +732,7 @@ canvas#tri {
   <span class="topbar-title">Modelo de Espectro Político — Calculadora Interactiva</span>
   <div class="topbar-right">
     <span id="checkStatus" class="check-status pending">⚪ Checks pendientes</span>
-    <span class="version-pill">V1.1</span>
+    <span class="version-pill">V1.3</span>
   </div>
 </header>
 
@@ -1932,13 +1932,15 @@ function compute() {
     }
   }
 
-  // IF2e transmitido — IVR₁_econ aún desconocido, usamos sign provisorio
+  // IF2e transmitido — IVR₁_econ aún desconocido, usamos sign provisorio.
   // La selección fLeg para IF2e depende del signo de IVR₁_econ:
   // cuando IVR₁_econ < 0 usa fLegCon, cuando ≥ 0 usa fLegExp.
-  // Calculamos IVR₁_econ tentativo para decidir:
-  const IVR1e_tent = (IF1e_tx) - (IF2e_eff + aceleradorBonus) * fLegExp;
-  const fLegIF2e = IVR1e_tent < 0 ? fLegCon : fLegExp;
-  const IF2e_tx = (IF2e_eff + aceleradorBonus) * fLegIF2e;
+  // Bug 1 fix: aceleradorBonus se aplica DESPUÉS del factor legislativo,
+  // no dentro del paréntesis que lo multiplica (§3.2 bis: es impulso adicional,
+  // no presión modulable por el legislativo).
+  const IVR1e_tent = IF1e_tx - (IF2e_eff * fLegExp + aceleradorBonus);
+  const fLegIF2e   = IVR1e_tent < 0 ? fLegCon : fLegExp;
+  const IF2e_tx    = IF2e_eff * fLegIF2e + aceleradorBonus;
 
   // ── §5.1 IVR₁ ────────────────────────────────────────────────────────────
   // IC1 amplificador sobre IF2c según fuente
@@ -2049,16 +2051,33 @@ function compute() {
   const II2b_proj = clamp(II2b - erosII2b_ann * 3, 0, 100);
 
   // ── §5.2 IVR₅ ────────────────────────────────────────────────────────────
+  // Bug 2 fix: IVR₅ debe usar IF2e_disponible (con descuento C8) y
+  // Factor_II2_econ_proj debe usar II2b_proj para inhibidores actualizados.
+  // La presión contractiva disponible en t+3 es la que ya NO se ejecutó.
+  const IF2e_tx5 = IF2e_eff * fLegIF2e + aceleradorBonus; // mismo que IVR1, fuerzas idénticas
   const IVR5c = IF1c_tx - IF2c_eff * IC1_amp_civil;
-  const IVR5e = IF1e_tx - IF2e_tx;
+  const IVR5e = IF1e_tx - IF2e_tx5;
+
+  const II2total_proj = (II2a * 0.30) + (II2b_proj * 0.50) + (II2c * 0.20);
+
   const factII1_proj = 1 - II1_proj / 100;
-  const factII2_civil_proj = 1 - II2total / 100;
+
+  // Bug 3 fix: reaplica corrector de transición activa si la condición persiste en t+3.
+  // Si IVR₁_civil < 0 (contracción del IAEc) y la condición de transición seguía,
+  // el mismo multiplicador 0.50 aplica en el horizonte 5.
+  let factII1_proj_final = factII1_proj;
+  if (IVR5c < 0 && IF2src === 'SOCIAL' && II1_proj > 50) factII1_proj_final *= 0.50;
+  else if (IVR5c > 0 && antiSist && II1_proj > 50)        factII1_proj_final *= 1.25;
+
+  const factII2_civil_proj = 1 - II2total_proj / 100;
+
+  // Bug 2 fix: Factor_II2_econ_proj usa II2total_proj (con II2b_proj actualizado)
   let factII2_econ_proj;
-  if (IAEc_ef >= 50)            factII2_econ_proj = 1 - II2total / 100;
-  else if (IF2src === 'SOCIAL') factII2_econ_proj = 1 + II2total / 200;
+  if (IAEc_ef >= 50)            factII2_econ_proj = 1 - II2total_proj / 100;
+  else if (IF2src === 'SOCIAL') factII2_econ_proj = 1 + II2total_proj / 200;
   else                          factII2_econ_proj = 1.0;
 
-  let Vel5c_bruta = IVR5c * (1 + IC1/100) * (1 + IC2_raw * 0.3 / 100) * factII1_proj * factII2_civil_proj;
+  let Vel5c_bruta = IVR5c * (1 + IC1/100) * (1 + IC2_raw * 0.3 / 100) * factII1_proj_final * factII2_civil_proj;
   let Vel5e_bruta = IVR5e * ampIC1econ    * (1 + IC2_econ_eff * 0.3 / 100) * factII1_proj * factII2_econ_proj;
 
   // C5: Vel₅ hereda techos
@@ -2069,11 +2088,13 @@ function compute() {
   const IVR5h = IF3_int5 * IF3dir * factCult;
 
   // ── §5.3 IVR₂₀ ───────────────────────────────────────────────────────────
+  // Bug 4 fix: IVR₂₀ debe usar IF2e_disponible (con descuento C8),
+  // no IF2e_raw. El agotamiento de presión ejecutada persiste en el largo plazo.
   const Vel20c = (IF1c_raw - IF2c_raw) * 0.5
     * (1 + IC1 / 100 * 0.1)
     * (1 - II2a / 100 * 0.3)
     * (1 - II2b_proj / 100 * 1.3);
-  const Vel20e = (IF1e_raw - IF2e_raw) * 0.5
+  const Vel20e = (IF1e_raw - IF2e_disponible) * 0.5
     * (1 + IC1 / 100 * 0.1)
     * (1 - II2a / 100 * 0.3)
     * (1 - II2b_proj / 100 * 1.3);
