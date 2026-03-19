@@ -845,10 +845,10 @@ canvas#tri {
   </div>
 
   <div class="sgroup">
-    <div class="sgroup-title"><span class="sgroup-dot"></span>§2.3 — IUE: Orientación del Régimen</div>
+    <div class="sgroup-title"><span class="sgroup-dot"></span>§2.3 — IUE: Orientación del Régimen (C1 V1.2)</div>
     <div class="field">
       <div class="field-row">
-        <span class="field-name">IUE ajustado<span class="tip" data-tip="Incluye corrector de brecha retórica §2.3bis y reset §2.3ter si aplican. −100 = igualitario-universalista. 0 = neutro/tecnocrático. +100 = identitario-particularista.">?</span></span>
+        <span class="field-name">IUE_gobierno ajustado<span class="tip" data-tip="Orientación del actor gobernante. Incluye corrector §2.3bis y reset §2.3ter. Entra en IUEe y en IVR₁_horizontal. −100=igualitario-universalista · 0=neutro · +100=identitario-particularista.">?</span></span>
         <span class="field-val" id="v_IUE">0</span>
       </div>
       <div class="field-anchors">
@@ -860,6 +860,25 @@ canvas#tri {
       </div>
       <input type="range" id="IUE" min="-100" max="100" value="0" oninput="sync('IUE');compute()">
       <div class="range-labels"><span>−100</span><span>+100</span></div>
+    </div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">IUE_sociedad<span class="tip" data-tip="Orientación agregada de las preferencias políticas de la sociedad. Estimada desde encuestas/resultados electorales. Variable continua movida por IF3. Base para IUE_proj en horizonte 5 (§2.3 quater).">?</span></span>
+        <span class="field-val" id="v_IUEsoc">0</span>
+      </div>
+      <div class="field-desc">Promedio ponderado de orientación de actores electorales por peso en intención de voto</div>
+      <input type="range" id="IUEsoc" min="-100" max="100" value="0" oninput="sync('IUEsoc');compute()">
+      <div class="range-labels"><span>−100</span><span>+100</span></div>
+    </div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">brecha_IUE</span>
+        <span class="field-val" id="v_brechaIUE" style="color:var(--amber)">0</span>
+      </div>
+      <div class="field-desc">|IUE_gobierno − IUE_sociedad| · ≥26 activa presión_alternancia · ≥46 RSA Amplio automático</div>
+      <div id="brechaBar" style="height:4px;background:var(--bg4);border-radius:2px;margin-top:4px;overflow:hidden;">
+        <div id="brechaFill" style="height:100%;border-radius:2px;background:var(--amber);width:0%;transition:width 0.3s;"></div>
+      </div>
     </div>
   </div>
 
@@ -999,13 +1018,51 @@ canvas#tri {
 
     <div class="field">
       <div class="field-row">
-        <span class="field-name">factor_legislativo<span class="tip" data-tip="Solo aplica en democracias (IAEc < 55). Mayoría=1.00, minoría con acuerdos=0.85, minoría sin acuerdos=0.65.">?</span></span>
+        <span class="field-name">factor_leg_expansión<span class="tip" data-tip="C2 V1.2: aplica sobre IF1c e IF1e. Frena al ejecutivo cuando quiere expandir el Estado. Solo en democracias (IAEc < 55).">?</span></span>
       </div>
-      <select id="factLeg" onchange="compute()">
+      <select id="factLegExp" onchange="compute()">
         <option value="1.00">1.00 — Mayoría del ejecutivo (≥50% escaños)</option>
         <option value="0.85">0.85 — Minoría con acuerdos formales</option>
         <option value="0.65">0.65 — Minoría sin acuerdos (oposición ≥55%)</option>
       </select>
+    </div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">factor_leg_contracción<span class="tip" data-tip="C2 V1.2: aplica sobre IF2e_efectivo SOLO cuando IVR₁_econ < 0. Si IVR₁_econ ≥ 0, usa factor_leg_expansión. La oposición puede acelerar o bloquear la contracción independientemente de su posición ante expansión.">?</span></span>
+      </div>
+      <select id="factLegCon" onchange="compute()">
+        <option value="1.00">1.00 — Mayoría o apoyo activo de oposición a contracción</option>
+        <option value="0.85">0.85 — Oposición neutral; negociación caso a caso</option>
+        <option value="0.65">0.65 — Oposición hostil a la contracción</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot g"></span>§3.2 bis — Restricción externa (C3 V1.2)</div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">dirección_restricción_externa<span class="tip" data-tip="C3 V1.2: solo aplica si restricción_externa=TRUE. FRENO: limita expansión, IC2_econ×0.60. ACELERADOR: exige contracción activa, IC2_econ×1.00 + IF2e_transmitido += IC2×0.20.">?</span></span>
+      </div>
+      <select id="dirExternal" onchange="compute()">
+        <option value="NA">N/A — restricción_externa = FALSE</option>
+        <option value="FRENO">FRENO — limita expansión (Troika impide aumentar gasto)</option>
+        <option value="ACELERADOR">ACELERADOR — exige contracción activa (metas FMI de reducción)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot g"></span>§5.1 C4 — CMA: Corrector de Mecanismo de Ajuste (V1.2)</div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">Ajuste inflacionario (%)<span class="tip" data-tip="Proporción del ajuste fiscal que proviene de represión inflacionaria en lugar de contracción estructural. CMA aplica cuando inflación > 30% Y este valor > 50%. CMA_factor = 1 − (pct − 0.50) × 0.60. Rango: mín 0.40.">?</span></span>
+        <span class="field-val" id="v_adjInflac">0</span>
+      </div>
+      <div class="field-desc">% del ajuste fiscal vía inflación (no contracción real). Fuente: FMI Fiscal Monitor</div>
+      <input type="range" id="adjInflac" min="0" max="100" value="0" oninput="sync('adjInflac');compute()">
+      <div class="range-labels"><span>0% (todo estructural)</span><span>100% (todo inflacionario)</span></div>
+      <div class="if-velocity" id="cma_display">— CMA: no aplica</div>
     </div>
   </div>
 
@@ -1299,8 +1356,8 @@ canvas#tri {
     <label class="check-field">
       <input type="checkbox" id="flagExternal" onchange="compute()">
       <div>
-        <div class="check-label">restricción_externa = TRUE (§3.2 EXTERNA)</div>
-        <div class="check-sub">Troika, FMI, BCE. Activa IC2_econ_efectivo = IC2 × 0.60. RSA Amplio automático en IF2e.</div>
+        <div class="check-label">restricción_externa = TRUE (§3.2 bis C3)</div>
+        <div class="check-sub">Activa dirección_restricción_externa (FRENO o ACELERADOR). Configurar en panel Fuerzas §3.2 bis.</div>
       </div>
     </label>
     <label class="check-field">
@@ -1355,6 +1412,29 @@ canvas#tri {
       <div class="field-desc">Variación de la presión liberal civil en los últimos 2 años (no nivel absoluto)</div>
       <input type="range" id="deltaIF2c" min="-30" max="50" value="0" oninput="sync('deltaIF2c');compute()">
       <div class="range-labels"><span>−30</span><span>+50</span></div>
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <div class="sgroup-title"><span class="sgroup-dot a"></span>§3.2 ter C8 — Descuento por presión ejecutada (V1.3)</div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">Meses en ejercicio<span class="tip" data-tip="C8 V1.3: aplica solo si IF2_fuente=GUBERNAMENTAL. Si ≥12 meses, parte de IF2e ya se ejecutó y no está disponible como fuerza adicional.">?</span></span>
+        <span class="field-val" id="v_mesesEj">0</span>
+      </div>
+      <div class="field-desc">Meses que lleva el gobierno ejecutando su agenda contractiva</div>
+      <input type="range" id="mesesEj" min="0" max="60" value="0" oninput="sync('mesesEj');compute()">
+      <div class="range-labels"><span>0</span><span>60 meses</span></div>
+    </div>
+    <div class="field">
+      <div class="field-row">
+        <span class="field-name">ΔIAE_econ observado en ventana<span class="tip" data-tip="Caída real del IAEe durante t−5 a t=0 atribuible a la acción del gobierno. tasa_ejecución = (ΔIAE_econ / IF2e_bruto) × 0.50. IF2e_disponible = IF2e × (1 − tasa_ejecución). Máximo descuento: 50%.">?</span></span>
+        <span class="field-val" id="v_deltaIAEecon">0</span>
+      </div>
+      <div class="field-desc">Reducción observada del IAEe atribuible al gobierno (0 si no estimable)</div>
+      <input type="range" id="deltaIAEecon" min="0" max="30" value="0" oninput="sync('deltaIAEecon');compute()">
+      <div class="range-labels"><span>0</span><span>30 pts</span></div>
+      <div class="if-velocity" id="c8_display">— Descuento C8: no aplica</div>
     </div>
   </div>
 
@@ -1420,14 +1500,20 @@ canvas#tri {
         <div class="out-metric"><span class="out-k">IVR₁_civil</span><span class="out-v" id="o_IVR1c">—</span></div>
         <div class="out-metric"><span class="out-k">Factor_II1</span><span class="out-v neu" id="o_fII1">—</span></div>
         <div class="out-metric"><span class="out-k">Factor_II2_civil</span><span class="out-v neu" id="o_fII2c">—</span></div>
-        <div class="out-metric"><span class="out-k">Vel₁_civil</span><span class="out-v" id="o_Vel1c">—</span></div>
+        <div class="out-metric"><span class="out-k">Vel₁_civil bruta</span><span class="out-v" id="o_Vel1c_bruta">—</span></div>
+        <div class="out-metric"><span class="out-k">Vel₁_civil efect.</span><span class="out-v" id="o_Vel1c">—</span></div>
+        <div class="out-metric"><span class="out-k">Techo civil truncó</span><span class="out-v" id="o_truncCivil">—</span></div>
       </div>
       <div class="out-block">
         <div class="out-block-title">IVR₁ económico</div>
         <div class="out-metric"><span class="out-k">IVR₁_econ</span><span class="out-v" id="o_IVR1e">—</span></div>
         <div class="out-metric"><span class="out-k">IC2_econ_ef</span><span class="out-v neu" id="o_IC2econEf">—</span></div>
         <div class="out-metric"><span class="out-k">Factor_II2_econ</span><span class="out-v neu" id="o_fII2e">—</span></div>
-        <div class="out-metric"><span class="out-k">Vel₁_econ</span><span class="out-v" id="o_Vel1e">—</span></div>
+        <div class="out-metric"><span class="out-k">Amp_IC1_econ</span><span class="out-v neu" id="o_ampIC1econ">—</span></div>
+        <div class="out-metric"><span class="out-k">CMA_factor</span><span class="out-v neu" id="o_cmaFactor">—</span></div>
+        <div class="out-metric"><span class="out-k">Vel₁_econ bruta</span><span class="out-v" id="o_Vel1e_bruta">—</span></div>
+        <div class="out-metric"><span class="out-k">Vel₁_econ efect.</span><span class="out-v" id="o_Vel1e">—</span></div>
+        <div class="out-metric"><span class="out-k">Techo econ truncó</span><span class="out-v" id="o_truncEcon">—</span></div>
       </div>
       <div class="out-block">
         <div class="out-block-title">IVR₁ horizontal</div>
@@ -1453,9 +1539,11 @@ canvas#tri {
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
         <div class="out-metric"><span class="out-k">IAEc_proj</span><span class="out-v neu" id="o_IAEc_proj">—</span></div>
         <div class="out-metric"><span class="out-k">IAEe_proj</span><span class="out-v neu" id="o_IAEe_proj">—</span></div>
-        <div class="out-metric"><span class="out-k">IUE_proj</span><span class="out-v neu" id="o_IUE_proj">—</span></div>
+        <div class="out-metric"><span class="out-k">IUEsoc_proj</span><span class="out-v neu" id="o_IUE_proj">—</span></div>
         <div class="out-metric"><span class="out-k">II1_proj</span><span class="out-v neu" id="o_II1_proj">—</span></div>
         <div class="out-metric"><span class="out-k">II2b_proj</span><span class="out-v neu" id="o_II2b_proj">—</span></div>
+        <div class="out-metric"><span class="out-k">brecha_IUE</span><span class="out-v" id="o_brechaOut">—</span></div>
+        <div class="out-metric"><span class="out-k">presión_altern.</span><span class="out-v" id="o_presAlt">—</span></div>
       </div>
     </div>
   </div>
@@ -1714,44 +1802,51 @@ function updateIfVel(id) {
   el.innerHTML = `— Velocidad implícita: <span class="${cls}">${vel} pts/año${Math.abs(vel) > 50 ? ' — RSA AMPLIO' : ''}</span>`;
 }
 
-// ── MAIN COMPUTE ──────────────────────────────────────────────────────────
+// ── MAIN COMPUTE (V1.3) ───────────────────────────────────────────────────
 let lastData = {};
 
 function compute() {
-  // Inputs
-  const IAEc_raw   = +g('IAEc').value;
-  const IAEe_raw   = +g('IAEe').value;
-  const IUE_raw    = +g('IUE').value;
-  const inflation  = +g('inflation').value;
-  const IF1c_raw   = +g('IF1c').value;
-  const IF1e_raw   = +g('IF1e').value;
-  const IF2c_raw   = +g('IF2c').value;
-  const IF2e_raw   = +g('IF2e').value;
-  const IF3b       = +g('IF3b').value;
-  const IF3s       = +g('IF3s').value;
-  const IF3dir     = +g('IF3dir').value;
-  const IF2src     = g('IF2src').value;
-  const factLeg    = +g('factLeg').value;
-  const IC1        = +g('IC1').value;
-  const IC2_raw    = +g('IC2').value;
-  const IC3        = g('IC3').checked;
-  const II1p       = +g('II1p').value;
-  const II1s       = +g('II1s').value;
-  const II2A       = +g('II2A').value;
-  const II2B       = +g('II2B').value;
-  const II2C       = +g('II2C').value;
-  const II2cult    = +g('II2cult').value;
-  const II2a       = +g('II2a').value;
-  const II2c       = +g('II2c').value;
-  const FFAA       = +g('FFAA').value;
-  const represivo  = g('flagRepresivo').checked;
-  const external   = g('flagExternal').checked;
-  const polarAf    = g('flagPolarAf').checked;
-  const antiSist   = g('flagAntiSist').checked;
-  const bloqueoLeg = g('flagBloqueoLeg').checked;
-  const deltaIF2c  = +g('deltaIF2c').value;
+  // ── Inputs ────────────────────────────────────────────────────────────────
+  const IAEc_raw    = +g('IAEc').value;
+  const IAEe_raw    = +g('IAEe').value;
+  const IUE_raw     = +g('IUE').value;       // IUE_gobierno
+  const IUEsoc_raw  = +g('IUEsoc').value;    // C1: IUE_sociedad
+  const inflation   = +g('inflation').value;
+  const IF1c_raw    = +g('IF1c').value;
+  const IF1e_raw    = +g('IF1e').value;
+  const IF2c_raw    = +g('IF2c').value;
+  const IF2e_raw    = +g('IF2e').value;
+  const IF3b        = +g('IF3b').value;
+  const IF3s        = +g('IF3s').value;
+  const IF3dir      = +g('IF3dir').value;
+  const IF2src      = g('IF2src').value;
+  const factLegExp  = +g('factLegExp').value;  // C2: expansion factor
+  const factLegCon  = +g('factLegCon').value;  // C2: contraction factor
+  const dirExt      = g('dirExternal').value;   // C3: FRENO / ACELERADOR / NA
+  const adjInflac   = +g('adjInflac').value / 100; // C4: fraction 0-1
+  const IC1         = +g('IC1').value;
+  const IC2_raw     = +g('IC2').value;
+  const IC3         = g('IC3').checked;
+  const II1p        = +g('II1p').value;
+  const II1s        = +g('II1s').value;
+  const II2A        = +g('II2A').value;
+  const II2B        = +g('II2B').value;
+  const II2C        = +g('II2C').value;
+  const II2cult     = +g('II2cult').value;
+  const II2a        = +g('II2a').value;
+  const II2c        = +g('II2c').value;
+  const FFAA        = +g('FFAA').value;
+  const represivo   = g('flagRepresivo').checked;
+  const external    = g('flagExternal').checked;
+  const polarAf     = g('flagPolarAf').checked;
+  const antiSist    = g('flagAntiSist').checked;
+  const bloqueoLeg  = g('flagBloqueoLeg').checked;
+  const deltaIF2c   = +g('deltaIF2c').value;
+  const mesesEj     = +g('mesesEj').value;      // C8
+  const deltaIAEecon = +g('deltaIAEecon').value; // C8
 
-  // §2.2.3 Hiperinflación
+
+  // ── §2.2.3 Hiperinflación ────────────────────────────────────────────────
   let IAEe_ef = IAEe_raw;
   if (inflation > 100) {
     IAEe_ef = IAEe_raw * (1 - inflation / 200);
@@ -1772,6 +1867,16 @@ function compute() {
   const aw = g('asymWarn');
   if (aw) aw.classList.toggle('visible', Math.abs(asym) > 30);
 
+  // C1: brecha_IUE y presión_alternancia
+  const brechaIUE = Math.abs(IUE_raw - IUEsoc_raw);
+  const presionAlternancia = brechaIUE >= 26;
+  const bEl = g('v_brechaIUE'); if (bEl) bEl.textContent = r0(brechaIUE);
+  const bFill = g('brechaFill'); if (bFill) {
+    const pct = Math.min(brechaIUE / 2, 100);
+    bFill.style.width = pct + '%';
+    bFill.style.background = brechaIUE >= 46 ? 'var(--red)' : brechaIUE >= 26 ? 'var(--amber)' : 'var(--green)';
+  }
+
   // Clasificación
   let classif = 'Democracia';
   if (IAEc_ef >= 55) classif = 'Autoritarismo';
@@ -1780,7 +1885,7 @@ function compute() {
   else if (-asym >= 15) classif += ' R2';
   if (Math.abs(asym) >= 10 && Math.abs(asym) < 15) classif += ' (limítrofe)';
 
-  // §4.4 II1
+  // ── §4.4 II1 ─────────────────────────────────────────────────────────────
   const II1 = IAEc_ef < 50
     ? (II1p * 0.45 + II1s * 0.55)
     : (II1p * 0.35 + II1s * 0.65);
@@ -1790,89 +1895,180 @@ function compute() {
   const IC1_inst = IC1 * 0.35;
   const factCult = 1 - (II2cult / 100);
 
-  // §3 Fuerzas transmitidas
-  const fLeg = IAEc_ef < 55 ? factLeg : 1.00;
-  const IF1c_tx  = IF1c_raw * fLeg;
+  // ── §3 Fuerzas ────────────────────────────────────────────────────────────
+  // C2: bifurcación factor legislativo
+  const fLegExp = IAEc_ef < 55 ? factLegExp : 1.00;
+  const fLegCon = IAEc_ef < 55 ? factLegCon : 1.00;
+
+  const IF1c_tx  = IF1c_raw * fLegExp;
   const IF1e_eff = inflation > 100 ? IF1e_raw * (1 - inflation / 200) : IF1e_raw;
+  const IF1e_tx  = IF1e_eff * fLegExp;
+
+  // C8: descuento por presión ejecutada en IF2e cuando GUBERNAMENTAL y ≥12 meses
+  let IF2e_disponible = IF2e_raw;
+  let tasaEjecucion = 0;
+  if (IF2src === 'GUBERNAMENTAL' && mesesEj >= 12 && IF2e_raw > 0) {
+    tasaEjecucion = Math.min((deltaIAEecon / IF2e_raw) * 0.50, 0.50);
+    IF2e_disponible = IF2e_raw * (1 - tasaEjecucion);
+  }
 
   let IF2c_eff = IF2c_raw;
-  let IF2e_eff = IF2e_raw;
+  let IF2e_eff = IF2e_disponible;
 
   // Factor asimetría R1/R2
-  if (asym >= 15 && IAEc_ef > IAEe_ef) {
+  if (asym >= 15 && IAEc_ef > IAEe_ef)
     IF2e_eff = IF2e_eff * Math.max(0.60, 1 - 0.40 * ((asym - 15) / 85));
-  }
-  if ((-asym) >= 15) {
+  if ((-asym) >= 15)
     IF2c_eff = IF2c_eff * Math.max(0.60, 1 - 0.40 * ((-asym - 15) / 85));
+
+  // C3: IC2_econ según dirección restricción externa
+  let IC2_econ_eff = IC2_raw;
+  let aceleradorBonus = 0;
+  if (external) {
+    if (dirExt === 'FRENO')       IC2_econ_eff = IC2_raw * 0.60;
+    else if (dirExt === 'ACELERADOR') {
+      IC2_econ_eff = IC2_raw * 1.00;
+      aceleradorBonus = IC2_raw * 0.20;
+    }
   }
 
-  const IF2e_tx = IF2e_eff * fLeg;
-  const IC2_econ_eff = external ? IC2_raw * 0.60 : IC2_raw;
+  // IF2e transmitido — IVR₁_econ aún desconocido, usamos sign provisorio
+  // La selección fLeg para IF2e depende del signo de IVR₁_econ:
+  // cuando IVR₁_econ < 0 usa fLegCon, cuando ≥ 0 usa fLegExp.
+  // Calculamos IVR₁_econ tentativo para decidir:
+  const IVR1e_tent = (IF1e_tx) - (IF2e_eff + aceleradorBonus) * fLegExp;
+  const fLegIF2e = IVR1e_tent < 0 ? fLegCon : fLegExp;
+  const IF2e_tx = (IF2e_eff + aceleradorBonus) * fLegIF2e;
 
-  // §5.1 IVR₁
-  let IC1_amp = 1.0;
-  if (IF2src === 'GUBERNAMENTAL') IC1_amp = 1 + IC1_inst / 100;
+  // ── §5.1 IVR₁ ────────────────────────────────────────────────────────────
+  // IC1 amplificador sobre IF2c según fuente
+  let IC1_amp_civil = 1.0;
+  if (IF2src === 'GUBERNAMENTAL') IC1_amp_civil = 1 + IC1_inst / 100;
 
-  const IVR1c = IF1c_tx - (IF2c_eff * IC1_amp);
+  const IVR1c = IF1c_tx - (IF2c_eff * IC1_amp_civil);
 
+  // Factor_II1 con corrector de transición
   let factII1 = 1 - II1 / 100;
   if (IVR1c < 0 && IF2src === 'SOCIAL' && II1 > 50) factII1 *= 0.50;
-  else if (IVR1c > 0 && antiSist && II1 > 50)       factII1 *= 1.25;
+  else if (IVR1c > 0 && antiSist && II1 > 50)        factII1 *= 1.25;
 
+  // Factor_II2_civil
   let factII2_civil = 1 - II2total / 100;
   if (represivo) factII2_civil *= 0.75;
 
-  let Vel1c = IVR1c
+  // Vel₁_civil (bruta)
+  let Vel1c_bruta = IVR1c
     * (1 + IC1 / 100)
     * (1 + (IC2_raw > 0 ? IC2_raw : 0) / 100)
     * factII1
     * factII2_civil;
-  if (represivo && IC2_raw > 60) Vel1c *= 1.20;
-  if (IC2_raw < 0) Vel1c *= (1 - Math.abs(IC2_raw) / 200);
+  if (represivo && IC2_raw > 60) Vel1c_bruta *= 1.20;
+  if (IC2_raw < 0) Vel1c_bruta *= (1 - Math.abs(IC2_raw) / 200);
 
-  const IVR1e = IF1e_eff - IF2e_tx;
-  const factII2_econ = IAEc_ef < 50 ? (1 + II2total / 200) : (1 - II2total / 100);
+  // C5: Techo_civil = 8 pts/año
+  const TECHO_CIVIL = 8;
+  const Vel1c = clamp(Vel1c_bruta, -TECHO_CIVIL, TECHO_CIVIL);
+  const truncCivil = Math.abs(Vel1c_bruta) > TECHO_CIVIL;
+
+  // IVR₁_econ
+  const IVR1e = IF1e_tx - IF2e_tx;
+
+  // C7: Factor_II2_econ bifurcado según IF2_fuente
+  let factII2_econ;
+  if (IAEc_ef >= 50) {
+    factII2_econ = 1 - II2total / 100; // autoritarismo
+  } else if (IF2src === 'SOCIAL') {
+    factII2_econ = 1 + II2total / 200; // democracia + presión social acelera
+  } else {
+    factII2_econ = 1.0; // democracia + GUBERNAMENTAL o EXTERNA: neutro
+  }
   const factFreno = II2b > 60 ? (1 - II2b / 200) : 1.0;
 
-  let Vel1e = IVR1e
-    * (1 + IC1 / 100)
+  // C6: Amplificador_IC1_econ — neutralizar doble contabilización cuando GUBERNAMENTAL
+  const ampIC1econ = IF2src === 'GUBERNAMENTAL' ? (1 + IC1_inst / 100) : (1 + IC1 / 100);
+
+  let Vel1e_bruta = IVR1e
+    * ampIC1econ
     * (1 + (IC2_econ_eff > 0 ? IC2_econ_eff : 0) / 100)
     * (1 - II1 / 100)
     * factII2_econ
     * factFreno;
-  if (IC3) Vel1e *= 1.50;
-  if (IC2_raw < 0) Vel1e *= (1 - Math.abs(IC2_raw) / 200);
+  if (IC3) Vel1e_bruta *= 1.50;
+  if (IC2_raw < 0) Vel1e_bruta *= (1 - Math.abs(IC2_raw) / 200);
+
+  // C4: CMA — Corrector de Mecanismo de Ajuste
+  let cmaFactor = 1.0;
+  let cmaAplied = false;
+  if (inflation > 30 && adjInflac > 0.50) {
+    cmaFactor = Math.max(0.40, 1 - (adjInflac - 0.50) * 0.60);
+    cmaAplied = true;
+  }
+  const Vel1e_postCMA = Vel1e_bruta * cmaFactor;
+
+  // C5: Techo_econ = 12 pts/año
+  const TECHO_ECON = 12;
+  const Vel1e = clamp(Vel1e_postCMA, -TECHO_ECON, TECHO_ECON);
+  const truncEcon = Math.abs(Vel1e_postCMA) > TECHO_ECON;
 
   // IVR₁ horizontal
   const IF3_int1 = IF3b * 0.2 + IF3s * 1.0;
   const IF3s_IVR5 = polarAf ? IF3s * 0.20 : IF3s * 0.30;
   const IVR1h = IF3_int1 * IF3dir * factCult;
 
-  // Vector proyectado t+3
+  // CMA display
+  const cmaEl = g('cma_display');
+  if (cmaEl) {
+    if (cmaAplied) {
+      cmaEl.innerHTML = `— <span class="vel-warn">CMA activo: factor=${r1(cmaFactor)} · Vel₁_econ_bruta=${r1(Vel1e_bruta)} → post_CMA=${r1(Vel1e_postCMA)}</span>`;
+    } else {
+      cmaEl.innerHTML = `— CMA: ${inflation <= 30 ? 'inflación ≤ 30%' : adjInflac <= 0.50 ? 'ajuste inflacionario ≤ 50%' : 'no aplica'}`;
+    }
+  }
+
+  // C8 display
+  const c8El = g('c8_display');
+  if (c8El) {
+    if (IF2src === 'GUBERNAMENTAL' && mesesEj >= 12) {
+      c8El.innerHTML = `— <span class="vel-warn">C8: tasa_ejecución=${r1(tasaEjecucion*100)}% · IF2e_disponible=${r1(IF2e_disponible)} (bruto=${IF2e_raw})</span>`;
+    } else {
+      c8El.innerHTML = `— C8: ${IF2src !== 'GUBERNAMENTAL' ? 'IF2_fuente ≠ GUBERNAMENTAL' : 'meses_en_ejercicio < 12'}`;
+    }
+  }
+
+  // ── Vector proyectado t+3 ─────────────────────────────────────────────────
   const IAEc_proj = clamp(IAEc_ef + Vel1c * 3, 0, 100);
   const IAEe_proj = clamp(IAEe_ef + Vel1e * 3, 0, 100);
   const IAE_proj  = (IAEc_proj * 0.60) + (IAEe_proj * 0.40);
-  const IUE_proj  = clamp(IUE_raw + (IVR1h * 3 / Math.max(IAE_proj, 1) * 100), -100, 100);
+
+  // C1: IUE_proj desde IUE_sociedad (no IUE_gobierno)
+  const IUEsoc_proj = clamp(IUEsoc_raw + (IVR1h * 3 / Math.max(IAE_proj, 1) * 100), -100, 100);
 
   const erosII1_ann  = antiSist ? (IF1c_raw * IC1) / 1000 : 0;
   const erosII2b_ann = antiSist ? (IF1c_raw * IC1) / 1500 : 0;
   const II1_proj  = clamp(II1  - erosII1_ann * 3,  0, 100);
   const II2b_proj = clamp(II2b - erosII2b_ann * 3, 0, 100);
 
-  // §5.2 IVR₅
-  const IVR5c = IF1c_tx - IF2c_eff * IC1_amp;
-  const IVR5e = IF1e_eff - IF2e_tx;
+  // ── §5.2 IVR₅ ────────────────────────────────────────────────────────────
+  const IVR5c = IF1c_tx - IF2c_eff * IC1_amp_civil;
+  const IVR5e = IF1e_tx - IF2e_tx;
   const factII1_proj = 1 - II1_proj / 100;
-  const factII2b_proj_civil = 1 - II2total / 100;
-  const factII2b_proj_econ  = IAEc_ef < 50 ? (1 + II2total / 200) : (1 - II2total / 100);
+  const factII2_civil_proj = 1 - II2total / 100;
+  let factII2_econ_proj;
+  if (IAEc_ef >= 50)            factII2_econ_proj = 1 - II2total / 100;
+  else if (IF2src === 'SOCIAL') factII2_econ_proj = 1 + II2total / 200;
+  else                          factII2_econ_proj = 1.0;
 
-  let Vel5c = IVR5c * (1 + IC1/100) * (1 + IC2_raw * 0.3 / 100) * factII1_proj * factII2b_proj_civil;
-  let Vel5e = IVR5e * (1 + IC1/100) * (1 + IC2_econ_eff * 0.3 / 100) * factII1_proj * factII2b_proj_econ;
+  let Vel5c_bruta = IVR5c * (1 + IC1/100) * (1 + IC2_raw * 0.3 / 100) * factII1_proj * factII2_civil_proj;
+  let Vel5e_bruta = IVR5e * ampIC1econ    * (1 + IC2_econ_eff * 0.3 / 100) * factII1_proj * factII2_econ_proj;
+
+  // C5: Vel₅ hereda techos
+  const Vel5c = clamp(Vel5c_bruta, -TECHO_CIVIL, TECHO_CIVIL);
+  const Vel5e = clamp(Vel5e_bruta, -TECHO_ECON,  TECHO_ECON);
 
   const IF3_int5 = IF3b * 0.6 + IF3s_IVR5;
   const IVR5h = IF3_int5 * IF3dir * factCult;
 
-  // §5.3 IVR₂₀
+  // ── §5.3 IVR₂₀ ───────────────────────────────────────────────────────────
   const Vel20c = (IF1c_raw - IF2c_raw) * 0.5
     * (1 + IC1 / 100 * 0.1)
     * (1 - II2a / 100 * 0.3)
@@ -1883,18 +2079,18 @@ function compute() {
     * (1 - II2b_proj / 100 * 1.3);
   const IVR20h = IF3b * 1.0 * IF3dir * factCult;
 
-  // §5.5 Saturación
+  // ── §5.5 Saturación ──────────────────────────────────────────────────────
   let satConds = 0;
   if (IC2_raw > 75) satConds++;
   if (II1 < 20) satConds++;
   if (II2total < 30) satConds++;
 
-  // §5.6 IRR
+  // ── §5.6 IRR ─────────────────────────────────────────────────────────────
   const IRR_golpe     = (FFAA >= 55 && IC2_raw >= 65 && IC1 >= 25) || (FFAA >= 70 && IC2_raw >= 50);
   const IRR_autogolpe = IC1 >= 45 && bloqueoLeg && IC2_raw >= 40 && II2a <= 45;
   const IRR_colapso   = IC2_raw >= 90 && II1 <= 15 && II2total <= 20;
 
-  // §5.7 IV
+  // ── §5.7 IV ──────────────────────────────────────────────────────────────
   const ivGuardaIC2       = IC2_raw >= 55;
   const ivGuardaExcepcion = ivGuardaIC2 && antiSist && IC2_raw >= 55;
   const ivGuardaEfectiva  = ivGuardaIC2 && !ivGuardaExcepcion;
@@ -1909,10 +2105,10 @@ function compute() {
     }
   }
 
-  // §8.9
+  // ── §8.9 ─────────────────────────────────────────────────────────────────
   const stateBuildingLimit = IAE < 12;
 
-  // RSA
+  // ── RSA ──────────────────────────────────────────────────────────────────
   let rsaLevel = 0;
   const rsaTriggers = {
     ic1:      IC1 > 60,
@@ -1920,18 +2116,24 @@ function compute() {
     highIF:   IF1c_raw > 45 || IF2c_raw > 45 || IF1e_raw > 45 || IF2e_raw > 45,
     external: external,
     ivB:      ivActivo && ivRama === 'B',
+    truncado: truncCivil || truncEcon,
+    presAlt:  presionAlternancia && brechaIUE >= 46,
+    acelerador: external && dirExt === 'ACELERADOR',
+    cma:      cmaAplied,
   };
   if (rsaTriggers.ic1 || rsaTriggers.if2src) rsaLevel = Math.max(rsaLevel, 1);
-  if (rsaTriggers.highIF || rsaTriggers.external || rsaTriggers.ivB) rsaLevel = Math.max(rsaLevel, 2);
+  if (rsaTriggers.highIF || rsaTriggers.external || rsaTriggers.ivB ||
+      rsaTriggers.truncado || rsaTriggers.presAlt || rsaTriggers.acelerador || rsaTriggers.cma)
+    rsaLevel = Math.max(rsaLevel, 2);
 
-  const spinAlert  = IF2src === 'SOCIAL' && IC1 > 40 && II2b < 50 && IAEc_ef > 30;
+  const spinAlert   = IF2src === 'SOCIAL' && IC1 > 40 && II2b < 50 && IAEc_ef > 30;
   const rentistFlag = !external && II2b < 30 && IAEe_ef < 50 && IAEc_ef > 60;
 
   const signFlipCivil = Math.sign(Vel5c) !== 0 && Math.sign(Vel1c) !== 0 && Math.sign(Vel5c) !== Math.sign(Vel1c);
   const signFlipEcon  = Math.sign(Vel5e) !== 0 && Math.sign(Vel1e) !== 0 && Math.sign(Vel5e) !== Math.sign(Vel1e);
 
   // ── UPDATE DOM ────────────────────────────────────────────────────────────
-  // Tab 0: Posición
+  // Tab 0
   setMetric('o_IAE',  IAE,  r0, 'info');
   setMetric('o_IAEc', IAEc_ef, r0, 'neu');
   setMetric('o_IAEe', IAEe_ef, r0, 'neu');
@@ -1939,8 +2141,7 @@ function compute() {
   setMetric('o_IAEpol', useIAEpol ? 'SÍ (§2.2.0)' : 'NO', v=>v, useIAEpol?'warn':'neu');
   setMetric('o_IUE', IUE_raw, fmt1, 'neu');
   setMetric('o_IUEe', IUEe, v=>r1(v), 'neu');
-  g('o_class').textContent = classif;
-  g('o_class').className = 'out-v info';
+  g('o_class').textContent = classif; g('o_class').className = 'out-v info';
   setMetric('o_II1p',    II1p,    r0, 'neu');
   setMetric('o_II1s',    II1s,    r0, 'neu');
   setMetric('o_II1',     II1,     r0, 'info');
@@ -1953,21 +2154,29 @@ function compute() {
   setMetric('o_IVR1c', IVR1c, fmt1);
   setMetric('o_fII1',  factII1, v=>r1(v));
   setMetric('o_fII2c', factII2_civil, v=>r1(v));
+  setMetric('o_Vel1c_bruta', Vel1c_bruta, fmtVel);
   setMetric('o_Vel1c', Vel1c, fmtVel);
+  setMetric('o_truncCivil', truncCivil ? '⚠ SÍ (±8)' : 'No', v=>v, truncCivil?'warn':'ok');
   setMetric('o_IVR1e', IVR1e, fmt1);
   setMetric('o_IC2econEf', IC2_econ_eff, r0, 'neu');
   setMetric('o_fII2e', factII2_econ, v=>r1(v));
+  setMetric('o_ampIC1econ', r1(ampIC1econ), v=>v, 'neu');
+  setMetric('o_cmaFactor', cmaAplied ? r1(cmaFactor) : 'N/A', v=>v, cmaAplied?'warn':'neu');
+  setMetric('o_Vel1e_bruta', Vel1e_bruta, fmtVel);
   setMetric('o_Vel1e', Vel1e, fmtVel);
+  setMetric('o_truncEcon', truncEcon ? '⚠ SÍ (±12)' : 'No', v=>v, truncEcon?'warn':'ok');
   setMetric('o_IF3i1', r1(IF3_int1), v=>v, 'neu');
   setMetric('o_IVR1h', IVR1h, fmt1);
   setMetric('o_IAEc_proj', IAEc_proj, r0, 'neu');
   setMetric('o_IAEe_proj', IAEe_proj, r0, 'neu');
-  setMetric('o_IUE_proj',  IUE_proj,  v=>r1(v), 'neu');
-  setMetric('o_II1_proj',  II1_proj,  r0, 'neu');
+  setMetric('o_IUE_proj',  IUEsoc_proj, v=>r1(v), 'neu');
+  setMetric('o_II1_proj',  II1_proj, r0, 'neu');
   setMetric('o_II2b_proj', II2b_proj, r0, 'neu');
+  setMetric('o_brechaOut', r0(brechaIUE), v=>v, brechaIUE>=46?'pos':brechaIUE>=26?'warn':'ok');
+  setMetric('o_presAlt', presionAlternancia ? '⚠ TRUE' : 'FALSE', v=>v, presionAlternancia?'warn':'ok');
 
-  setVelBar('vbar_c1','vnum_c1', Vel1c, 30);
-  setVelBar('vbar_e1','vnum_e1', Vel1e, 30);
+  setVelBar('vbar_c1','vnum_c1', Vel1c, TECHO_CIVIL * 2);
+  setVelBar('vbar_e1','vnum_e1', Vel1e, TECHO_ECON  * 2);
 
   // Tab 2: IVR₅/IVR₂₀
   setMetric('o_Vel5c',  Vel5c,  fmtVel);
@@ -1979,15 +2188,18 @@ function compute() {
   setMetric('o_flipCivil', signFlipCivil ? '⚠ INVERSIÓN' : 'Consistente', v=>v, signFlipCivil?'warn':'ok');
   setMetric('o_flipEcon',  signFlipEcon  ? '⚠ INVERSIÓN' : 'Consistente', v=>v, signFlipEcon?'warn':'ok');
 
-  setVelBar('vbar_c1b','vnum_c1b', Vel1c, 30);
-  setVelBar('vbar_c5', 'vnum_c5',  Vel5c, 30);
-  setVelBar('vbar_c20','vnum_c20', Vel20c,30);
+  setVelBar('vbar_c1b','vnum_c1b', Vel1c, TECHO_CIVIL * 2);
+  setVelBar('vbar_c5', 'vnum_c5',  Vel5c, TECHO_CIVIL * 2);
+  setVelBar('vbar_c20','vnum_c20', Vel20c, TECHO_CIVIL * 2);
 
   const nb = g('narrativeBox');
   if (nb) {
-    if (signFlipCivil || signFlipEcon) {
-      nb.innerHTML = `<div class="narrative">⚠ <strong>Trayectoria narrativa obligatoria:</strong> IVR₅ difiere en signo de IVR₁ en el eje ${signFlipCivil?'civil':''} ${signFlipEcon?'económico':''}. Documentar mecanismo de transición según §6.1.</div>`;
-    } else { nb.innerHTML = ''; }
+    const msgs = [];
+    if (signFlipCivil) msgs.push('eje civil');
+    if (signFlipEcon)  msgs.push('eje económico');
+    if (presionAlternancia) msgs.push('presión_alternancia activa');
+    if (msgs.length) nb.innerHTML = `<div class="narrative">⚠ <strong>Trayectoria narrativa obligatoria:</strong> ${msgs.join(' · ')}. Documentar mecanismo de transición (§6.1).</div>`;
+    else nb.innerHTML = '';
   }
 
   // Tab 3: Módulos
@@ -1999,11 +2211,11 @@ function compute() {
   g('fv_ivVel').textContent  = ivActivo ? fmtVel(ivVel) : '—';
 
   const satEl = g('fv_sat');
-  if (satEl) { satEl.textContent = satConds + '/3'; satEl.className = 'out-v ' + (satConds===3?'pos':satConds===2?'warn':'ok'); }
-  setMetric('sat_ic2', IC2_raw > 75 ? '✓' : '✗', v=>v, IC2_raw>75?'warn':'ok');
-  setMetric('sat_ii1', II1 < 20 ? '✓' : '✗', v=>v, II1<20?'warn':'ok');
-  setMetric('sat_ii2', II2total < 30 ? '✓' : '✗', v=>v, II2total<30?'warn':'ok');
-  const satesc = satConds === 3 ? 'OBLIGATORIO' : satConds === 2 ? 'Informativo' : 'No aplica';
+  if (satEl) { satEl.textContent = satConds+'/3'; satEl.className='out-v '+(satConds===3?'pos':satConds===2?'warn':'ok'); }
+  setMetric('sat_ic2', IC2_raw>75?'✓':'✗', v=>v, IC2_raw>75?'warn':'ok');
+  setMetric('sat_ii1', II1<20?'✓':'✗', v=>v, II1<20?'warn':'ok');
+  setMetric('sat_ii2', II2total<30?'✓':'✗', v=>v, II2total<30?'warn':'ok');
+  const satesc = satConds===3?'OBLIGATORIO':satConds===2?'Informativo':'No aplica';
   setMetric('fv_satesc', satesc, v=>v, satConds===3?'pos':satConds===2?'warn':'ok');
   setMetric('fv_sb',  stateBuildingLimit?'ACTIVO — §8.9':'Inactivo', v=>v, stateBuildingLimit?'warn':'ok');
   setMetric('fv_spin', spinAlert?'ACTIVO':'Inactivo', v=>v, spinAlert?'warn':'ok');
@@ -2012,22 +2224,25 @@ function compute() {
   setMetric('o_erosII2b', antiSist?r1(erosII2b_ann)+'pts/año':'—', v=>v, antiSist?'warn':'neu');
 
   // Tab 4: RSA & Flags
-  const rsaLabels = ['ANGOSTO','MEDIO','AMPLIO'];
-  const rsaClasses = ['rsa-A','rsa-M','rsa-W'];
+  const rsaLabels = ['ANGOSTO','MEDIO','AMPLIO'], rsaClasses = ['rsa-A','rsa-M','rsa-W'];
   const rsaEl = g('o_rsa');
   if (rsaEl) rsaEl.innerHTML = `<span class="rsa-badge ${rsaClasses[rsaLevel]}">${rsaLabels[rsaLevel]}</span>`;
 
-  setFlag('fd_rsa1','fv_rsa1', rsaTriggers.ic1,      rsaTriggers.ic1      ? 'Activo':'—', 'warn');
-  setFlag('fd_rsa2','fv_rsa2', rsaTriggers.if2src,   rsaTriggers.if2src   ? 'Activo':'—', 'warn');
-  setFlag('fd_rsa3','fv_rsa3', rsaTriggers.highIF,   rsaTriggers.highIF   ? 'Activo':'—', 'warn');
-  setFlag('fd_rsa4','fv_rsa4', rsaTriggers.external, rsaTriggers.external ? 'Activo':'—', 'warn');
-  setFlag('fd_rsa5','fv_rsa5', rsaTriggers.ivB,      rsaTriggers.ivB      ? 'Activo':'—', 'warn');
+  setFlag('fd_rsa1','fv_rsa1', rsaTriggers.ic1,      rsaTriggers.ic1      ?'Activo':'—','warn');
+  setFlag('fd_rsa2','fv_rsa2', rsaTriggers.if2src,   rsaTriggers.if2src   ?'Activo':'—','warn');
+  setFlag('fd_rsa3','fv_rsa3', rsaTriggers.highIF,   rsaTriggers.highIF   ?'Activo':'—','warn');
+  setFlag('fd_rsa4','fv_rsa4', rsaTriggers.external, rsaTriggers.external ?'Activo':'—','warn');
+  setFlag('fd_rsa5','fv_rsa5', rsaTriggers.ivB,      rsaTriggers.ivB      ?'Activo':'—','warn');
   setFlag('fd_repr','fv_repr', represivo, represivo?'TRUE':'FALSE');
-  setFlag('fd_spin2','fv_spin2', spinAlert, spinAlert?'ACTIVO':'Inactivo', 'warn');
-  setFlag('fd_rent2','fv_rent2', rentistFlag, rentistFlag?'ACTIVO':'Inactivo', 'warn');
+  setFlag('fd_spin2','fv_spin2', spinAlert, spinAlert?'ACTIVO':'Inactivo','warn');
+  setFlag('fd_rent2','fv_rent2', rentistFlag, rentistFlag?'ACTIVO':'Inactivo','warn');
   setMetric('o_if2src', IF2src, v=>v, 'info');
   setMetric('o_IC1inst2', IC1_inst, v=>r1(v), 'neu');
-  setMetric('o_extFlag', external?'TRUE':'FALSE', v=>v, external?'warn':'ok');
+  setMetric('o_extFlag', external?(dirExt==='NA'?'TRUE (dir: N/A)':'TRUE ('+dirExt+')'):'FALSE', v=>v, external?'warn':'ok');
+  setMetric('o_chk_comm', ['q1','q2','q3','q4'].filter(k=>checks[k]==='si').length+'/4', v=>v,
+    ['q1','q2','q3','q4'].filter(k=>checks[k]==='si').length===4?'ok':'warn');
+  setMetric('o_chk_an', ['an1','an2','an3','an4'].filter(k=>checks[k]==='si').length+'/4', v=>v,
+    ['an1','an2','an3','an4'].filter(k=>checks[k]==='si').length===4?'ok':'warn');
 
   updateCheckStatus();
 
@@ -2036,43 +2251,42 @@ function compute() {
   const anDone   = ['an1','an2','an3','an4'].filter(k=>checks[k]==='si').length;
   const ficha = g('ficha61');
   if (ficha) {
-    const caseName = g('caseName').value || '—';
-    const year0    = g('year0').value || '—';
-    ficha.innerHTML = `
-<div style="line-height:2;color:var(--text2);">
+    const caseName = g('caseName').value||'—', year0 = g('year0').value||'—';
+    ficha.innerHTML = `<div style="line-height:2;color:var(--text2);">
 <span style="color:var(--text3)">CASO:</span> ${caseName} · t=0: ${year0}<br>
 <span style="color:var(--text3)">IAE / IAEc_ef / IAEe_ef:</span> ${r0(IAE)} / ${r0(IAEc_ef)} / ${r0(IAEe_ef)}<br>
-<span style="color:var(--text3)">IUE_adj / IUEe:</span> ${fmt1(IUE_raw)} / ${r1(IUEe)}<br>
+<span style="color:var(--text3)">IUE_gobierno_adj / IUE_sociedad / IUEe:</span> ${fmt1(IUE_raw)} / ${fmt1(IUEsoc_raw)} / ${r1(IUEe)}<br>
+<span style="color:var(--text3)">brecha_IUE:</span> ${r0(brechaIUE)} · presión_alternancia: <span style="color:${presionAlternancia?'var(--amber)':'var(--green)'}">${presionAlternancia?'TRUE':'FALSE'}</span><br>
 <span style="color:var(--text3)">Check conmensurabilidad §2.2.4:</span> <span style="color:${commDone===4?'var(--green)':'var(--amber)'}">${commDone}/4</span><br>
+<span style="color:var(--text3)">IF2_fuente:</span> ${IF2src}${external?' · dir_ext: '+dirExt:''}<br>
+<span style="color:var(--text3)">factor_leg_expansión / contracción:</span> ${factLegExp} / ${factLegCon}<br>
+${cmaAplied?`<span style="color:var(--amber)">CMA aplicado: factor=${r1(cmaFactor)} (ajuste_inflac=${r0(adjInflac*100)}%)</span><br>`:''}
+${(truncCivil||truncEcon)?`<span style="color:var(--amber)">velocidad_truncada: civil=${truncCivil} (bruta=${r1(Vel1c_bruta)}) econ=${truncEcon} (bruta=${r1(Vel1e_bruta)})</span><br>`:''}
 <span style="color:var(--text3)">IVR₁_civil / IVR₁_econ / IVR₁_horiz:</span> ${fmt1(IVR1c)} / ${fmt1(IVR1e)} / ${fmt1(IVR1h)}<br>
-<span style="color:var(--text3)">Vel₁_civil / Vel₁_econ:</span> ${fmtVel(Vel1c)} / ${fmtVel(Vel1e)}<br>
-<span style="color:var(--text3)">Vector t+3: IAEc_proj / IAEe_proj / IUE_proj / II1_proj / II2b_proj:</span><br>
-&nbsp;&nbsp;${r0(IAEc_proj)} / ${r0(IAEe_proj)} / ${r1(IUE_proj)} / ${r0(II1_proj)} / ${r0(II2b_proj)}<br>
+<span style="color:var(--text3)">Vel₁_civil_ef / Vel₁_econ_ef:</span> ${fmtVel(Vel1c)} / ${fmtVel(Vel1e)}<br>
+<span style="color:var(--text3)">Vector t+3: IAEc / IAEe / IUEsoc_proj / II1 / II2b:</span> ${r0(IAEc_proj)} / ${r0(IAEe_proj)} / ${r1(IUEsoc_proj)} / ${r0(II1_proj)} / ${r0(II2b_proj)}<br>
 <span style="color:var(--text3)">Vel₅_civil / Vel₅_econ:</span> ${fmtVel(Vel5c)} / ${fmtVel(Vel5e)}<br>
 <span style="color:var(--text3)">Vel₂₀_civil / Vel₂₀_econ:</span> ${fmtVel(Vel20c)} / ${fmtVel(Vel20e)}<br>
-<span style="color:var(--text3)">RSA:</span> ${rsaLabels[rsaLevel]}<br>
-<span style="color:var(--text3)">IF2_fuente:</span> ${IF2src}<br>
-<span style="color:var(--text3)">IC1_inst:</span> ${r1(IC1_inst)}<br>
-<span style="color:var(--text3)">restricción_externa:</span> ${external?'TRUE':'FALSE'}<br>
-<span style="color:var(--text3)">Factor_II1 (cond.):</span> ${r1(factII1)}<br>
-<span style="color:var(--text3)">Factor_amort_cultural:</span> ${r1(factCult)} (II2b_cultural=${II2cult})<br>
-<span style="color:var(--text3)">IRR_golpe / autogolpe / colapso:</span> ${IRR_golpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} / ${IRR_autogolpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} / ${IRR_colapso?'<span style="color:var(--red)">TRUE</span>':'FALSE'}<br>
+<span style="color:var(--text3)">RSA:</span> ${rsaLabels[rsaLevel]} · Amplificador_IC1_econ: ${r1(ampIC1econ)}<br>
+<span style="color:var(--text3)">IC1_inst:</span> ${r1(IC1_inst)} · Factor_amort_cultural: ${r1(factCult)}<br>
+<span style="color:var(--text3)">restricción_externa:</span> ${external?'TRUE ('+dirExt+')':'FALSE'}<br>
+<span style="color:var(--text3)">Factor_II1:</span> ${r1(factII1)} · Factor_II2_econ: ${r1(factII2_econ)}<br>
+<span style="color:var(--text3)">IRR:</span> golpe=${IRR_golpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} autogolpe=${IRR_autogolpe?'<span style="color:var(--red)">TRUE</span>':'FALSE'} colapso=${IRR_colapso?'<span style="color:var(--red)">TRUE</span>':'FALSE'}<br>
 <span style="color:var(--text3)">IV:</span> ${ivActivo?`<span style="color:var(--amber)">TRUE Rama ${ivRama} — ${fmtVel(ivVel)}</span>`:'FALSE'}<br>
 <span style="color:var(--text3)">§5.5 condición (0-3):</span> ${satConds}<br>
-<span style="color:var(--text3)">II1_proc / II1_soc / II1_compuesto:</span> ${r0(II1p)} / ${r0(II1s)} / ${r0(II1)}<br>
-<span style="color:var(--text3)">II2b_DimA / DimB / DimC / total:</span> ${r0(II2A)} / ${r0(II2B)} / ${r0(II2C)} / ${r0(II2b)}<br>
+<span style="color:var(--text3)">II1_proc/soc/comp:</span> ${r0(II1p)} / ${r0(II1s)} / ${r0(II1)}<br>
+<span style="color:var(--text3)">II2b_A/B/C/total:</span> ${r0(II2A)} / ${r0(II2B)} / ${r0(II2C)} / ${r0(II2b)}<br>
 <span style="color:var(--text3)">IF_check_anti_nivel:</span> <span style="color:${anDone===4?'var(--green)':'var(--amber)'}">${anDone}/4</span><br>
-${represivo?'<span style="color:var(--red)">⚠ IAEc_represivo ACTIVO — Protocolo §1.3 requerido</span><br>':''}\
-${spinAlert?'<span style="color:var(--amber)">⚠ spin_dictator_alert: revisar erosión civil por mecanismos de mercado</span><br>':''}\
-${stateBuildingLimit?'<span style="color:var(--amber)">⚠ §8.9 ACTIVO — IVR no aplicable en state-building</span><br>':''}
+${represivo?'<span style="color:var(--red)">⚠ IAEc_represivo ACTIVO — Protocolo §1.3 requerido</span><br>':''}${spinAlert?'<span style="color:var(--amber)">⚠ spin_dictator_alert activo</span><br>':''}${stateBuildingLimit?'<span style="color:var(--amber)">⚠ §8.9 ACTIVO — IVR no aplicable</span><br>':''}${presionAlternancia?'<span style="color:var(--amber)">⚠ presión_alternancia: declarar escenario de reset electoral en trayectoria narrativa</span><br>':''}
 </div>`;
   }
 
-  // Store for canvas
+  // Store for canvas — now passing all IVR5/IVR20 velocities
   lastData = {
-    IAE, IAEc_ef, IAEe_ef, IUEe, IUE_raw, IUE_proj,
+    IAE, IAEc_ef, IAEe_ef, IUEe, IUE_raw, IUEsoc_proj,
     IAEc_proj, IAEe_proj, IAE_proj,
-    Vel1c, Vel1e, ivActivo, ivRama, ivVel,
+    Vel1c, Vel1e, Vel5c, Vel5e, Vel20c, Vel20e,
+    ivActivo, ivRama, ivVel,
     stateBuildingLimit, satObligatorio: satConds===3,
     classif, caseName: g('caseName').value || 'Caso'
   };
@@ -2179,19 +2393,26 @@ function drawTriangle() {
   // Current position t=0
   const [cx0, cy0] = toScreen(d.IAE, d.IUEe);
 
-  // t+3 projection
-  const IAE_p3 = (d.IAEc_proj * 0.60) + (d.IAEe_proj * 0.40);
-  const IUEe_p3 = d.IUE_proj * (IAE_p3 / 100);
+  // t+3 projection — using IUEsoc_proj (C1)
+  const IAE_p3  = (d.IAEc_proj * 0.60) + (d.IAEe_proj * 0.40);
+  const IUEe_p3 = d.IUEsoc_proj * (IAE_p3 / 100);
   const [cx3, cy3] = toScreen(IAE_p3, IUEe_p3);
 
-  // t+5-10 projection (using IVR₅ velocities extrapolated from t+3)
-  const IAEc_5 = clamp(d.IAEc_proj + d.Vel1c * 5, 0, 100);
-  const IAEe_5 = clamp(d.IAEe_proj + d.Vel1e * 5, 0, 100);
-  const IAE_5  = (IAEc_5 * 0.60) + (IAEe_5 * 0.40);
-  const IUEe_5 = d.IUE_proj * (IAE_5 / 100);
-  const [cx5, cy5] = toScreen(IAE_5, IUEe_5);
+  // t+8 — IVR₅: 5 more years from t+3 using Vel5
+  const IAEc_8 = clamp(d.IAEc_proj + d.Vel5c * 5, 0, 100);
+  const IAEe_8 = clamp(d.IAEe_proj + d.Vel5e * 5, 0, 100);
+  const IAE_8  = (IAEc_8 * 0.60) + (IAEe_8 * 0.40);
+  const IUEe_8 = d.IUEsoc_proj * (IAE_8 / 100);
+  const [cx8, cy8] = toScreen(IAE_8, IUEe_8);
 
-  // Draw trajectory t=0 → t+3
+  // t+20 — IVR₂₀: ~10 more years from t+8 using Vel20
+  const IAEc_20 = clamp(IAEc_8 + d.Vel20c * 10, 0, 100);
+  const IAEe_20 = clamp(IAEe_8 + d.Vel20e * 10, 0, 100);
+  const IAE_20  = (IAEc_20 * 0.60) + (IAEe_20 * 0.40);
+  const IUEe_20 = d.IUEsoc_proj * (IAE_20 / 100);
+  const [cx20, cy20] = toScreen(IAE_20, IUEe_20);
+
+  // Draw t=0 → t+3 (solid)
   ctx.beginPath();
   ctx.moveTo(cx0, cy0);
   ctx.lineTo(cx3, cy3);
@@ -2212,13 +2433,21 @@ function drawTriangle() {
     ctx.stroke();
   }
 
-  // t+3 → t+5
+  // t+3 → t+8 (IVR₅, dashed medium)
   ctx.beginPath();
   ctx.moveTo(cx3, cy3);
-  ctx.lineTo(cx5, cy5);
-  ctx.strokeStyle = 'rgba(91,138,245,0.3)';
+  ctx.lineTo(cx8, cy8);
+  ctx.strokeStyle = 'rgba(91,138,245,0.4)';
   ctx.lineWidth = 1;
   ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);
+
+  // t+8 → t+20 (IVR₂₀, finely dotted, very faint)
+  ctx.beginPath();
+  ctx.moveTo(cx8, cy8);
+  ctx.lineTo(cx20, cy20);
+  ctx.strokeStyle = 'rgba(91,138,245,0.18)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2,4]); ctx.stroke(); ctx.setLineDash([]);
 
   // IV inflexión
   if (d.ivActivo) {
@@ -2244,9 +2473,14 @@ function drawTriangle() {
   ctx.fillStyle = 'rgba(91,138,245,0.4)'; ctx.fill();
   ctx.strokeStyle = 'rgba(91,138,245,0.9)'; ctx.lineWidth=1; ctx.stroke();
 
-  // t+5 dot
-  ctx.beginPath(); ctx.arc(cx5, cy5, 3, 0, Math.PI*2);
-  ctx.fillStyle = 'rgba(91,138,245,0.2)'; ctx.fill();
+  // t+8 dot (IVR₅)
+  ctx.beginPath(); ctx.arc(cx8, cy8, 4, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(91,138,245,0.25)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(91,138,245,0.5)'; ctx.lineWidth=1; ctx.stroke();
+
+  // t+20 dot (IVR₂₀)
+  ctx.beginPath(); ctx.arc(cx20, cy20, 3, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(91,138,245,0.12)'; ctx.fill();
 
   // Main point t=0
   const isInRombo = d.IAE >= 15 && d.IAE <= 55 &&
@@ -2256,7 +2490,6 @@ function drawTriangle() {
     : isInRombo ? '#3ec78a'
     : '#5b8af5';
 
-  // Glow
   const grd = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, 20);
   grd.addColorStop(0, ptColor + '40');
   grd.addColorStop(1, ptColor + '00');
@@ -2280,15 +2513,16 @@ function drawTriangle() {
 
   // Legend
   const leg = [
-    { c:'#5b8af5', label:'● t=0' },
-    { c:'rgba(91,138,245,0.5)', label:'● t+3' },
-    { c:'rgba(91,138,245,0.25)', label:'● t+5–10' },
-    { c:'#f0a843', label:'● IV inflexión' },
-    { c:'#3ec78a', label:'▪ Rombo democrático' },
+    { c:'#5b8af5',              label:'● t=0 (posición actual)' },
+    { c:'rgba(91,138,245,0.6)', label:'● t+3 (IVR₁)' },
+    { c:'rgba(91,138,245,0.35)',label:'● t+8 (IVR₅)' },
+    { c:'rgba(91,138,245,0.18)',label:'● t+20 (IVR₂₀)' },
+    { c:'#f0a843',              label:'● IV inflexión' },
+    { c:'#3ec78a',              label:'▪ Rombo democrático' },
   ];
   ctx.font = `9px 'DM Mono', monospace`;
   ctx.textAlign = 'left';
-  const ley = H - 70;
+  const ley = H - 82;
   leg.forEach(({ c, label }, i) => {
     ctx.fillStyle = c;
     ctx.fillText(label, 14, ley + i * 13);
@@ -2296,9 +2530,9 @@ function drawTriangle() {
 }
 
 // ── INIT ───────────────────────────────────────────────────────────────────
-['IAEc','IAEe','IUE','inflation','IF1c','IF1e','IF2c','IF2e',
+['IAEc','IAEe','IUE','IUEsoc','inflation','IF1c','IF1e','IF2c','IF2e',
  'IF3b','IF3s','IC1','IC2','II1p','II1s','II2A','II2B','II2C',
- 'II2cult','II2a','II2c','FFAA','deltaIF2c'].forEach(id => sync(id));
+ 'II2cult','II2a','II2c','FFAA','deltaIF2c','adjInflac','mesesEj','deltaIAEecon'].forEach(id => sync(id));
 
 ['IF1c','IF1e','IF2c','IF2e'].forEach(id => updateIfVel(id));
 
